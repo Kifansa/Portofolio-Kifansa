@@ -10,58 +10,66 @@ import DataAnalystBackground from "./DataAnalystBackground.astro";
     <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       <!-- Left: Identity & CTA -->
       <div class="lg:col-span-7 text-center lg:text-left">
-        <h1 class="reveal reveal-delay-1 font-heading text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-extrabold tracking-tight mb-3 sm:mb-4" style="color: var(--text);">
+        <div
+          class="reveal inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold mb-4 shadow-xs"
+          style="background: var(--bg-card); border-color: var(--border); color: var(--text);"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span>Open to Full-Time &amp; Remote · Indonesia (UTC+7)</span>
+        </div>
+
+        <h1 class="reveal reveal-delay-1 font-heading text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-bold tracking-tight mb-3 sm:mb-4" style="color: var(--text);">
           Kifansa Naufal
           <span class="block sm:inline" style="color: var(--accent);"> Fadhlurrohman</span>
         </h1>
 
         <!-- Headline -->
         <p class="reveal reveal-delay-2 text-base sm:text-xl md:text-2xl font-bold mb-4 sm:mb-5 tracking-tight" style="color: var(--text);">
-          Data Analyst · <span style="color: var(--accent);">Bridging Strategic BI &amp; Predictive Data Science</span>
+          Data Analyst &amp; AI/ML Engineer · <span style="color: var(--accent);">Decision-Focused Analytics &amp; Automated AI Systems</span>
         </p>
 
         <!-- Sub-headline -->
         <p class="reveal reveal-delay-3 max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base md:text-lg mb-7 sm:mb-9 leading-relaxed font-normal" style="color: var(--text-muted);">
-          Analytics specialist skilled in exploratory data modeling, predictive machine learning pipelines, and executive BI dashboards. BNSP Certified Data Analyst, 3x Google Certified &amp; Komdigi DTS Graduate, translating messy operational datasets into measurable business growth.
+          Final-year Information Systems scholar and BNSP &amp; Google-certified Data Analyst &amp; AI/ML Engineer. I build automated Python, SQL, and RAG workflows to accelerate analysis, then ground every insight in real business context so teams can make confident decisions.
         </p>
 
         <!-- CTA Buttons (Aligned in a Clean Horizontal Row) -->
         <div class="reveal reveal-delay-4 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 mb-8 sm:mb-10 w-full">
+          <a href="#projects" class="btn-primary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5 shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            View Projects
+          </a>
+          <a href="#contact" class="btn-secondary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Request CV / Contact
+          </a>
           <a
             href="https://www.linkedin.com/in/kifansanaufal"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-primary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5 shadow-md"
+            class="btn-secondary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-            Connect on LinkedIn
-          </a>
-          <a href="#projects" class="btn-secondary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5">
-            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            Explore Projects
-          </a>
-          <a href="#contact" class="btn-secondary justify-center text-xs sm:text-sm py-2.5 sm:py-3 px-4 sm:px-5.5">
-            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            Contact
+            LinkedIn
           </a>
         </div>
 
         <!-- Quick Metrics Grid (Crisp Solid Numerals with Live Telemetry Count-up) -->
         <div class="reveal reveal-delay-5 grid grid-cols-3 gap-3 sm:gap-4 max-w-xl mx-auto lg:mx-0">
           <div class="kpi-card text-center">
-            <span class="block text-lg sm:text-2xl font-extrabold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="3.86" data-decimals="2">3.86</span><span class="text-xs sm:text-sm font-bold" style="color: var(--text-muted);"> / 4.00</span></span>
+            <span class="block text-lg sm:text-2xl font-bold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="3.86" data-decimals="2">3.86</span><span class="text-xs sm:text-sm font-bold" style="color: var(--text-muted);"> / 4.00</span></span>
             <span class="text-[10px] sm:text-xs font-semibold mt-1 block leading-tight" style="color: var(--text);">Cumulative GPA</span>
             <span class="text-[9px] sm:text-[10px] block leading-tight mt-0.5" style="color: var(--text-muted);">Telkom University</span>
           </div>
           <div class="kpi-card text-center">
-            <span class="block text-lg sm:text-2xl font-extrabold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="13" data-suffix=" Certs">13 Certs</span></span>
-            <span class="text-[10px] sm:text-xs font-semibold mt-1 block leading-tight" style="color: var(--text);">Professional Certs</span>
-            <span class="text-[9px] sm:text-[10px] block leading-tight mt-0.5" style="color: var(--text-muted);">BNSP, Google &amp; Komdigi</span>
+            <span class="block text-lg sm:text-2xl font-bold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="15" data-suffix=" Certs">15 Certs</span></span>
+            <span class="text-[10px] sm:text-xs font-semibold mt-1 block leading-tight" style="color: var(--text);">BNSP, Google &amp; Komdigi</span>
+            <span class="text-[9px] sm:text-[10px] block leading-tight mt-0.5" style="color: var(--text-muted);">1,237.5 Training Hours</span>
           </div>
           <div class="kpi-card text-center">
-            <span class="block text-lg sm:text-2xl font-extrabold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="9.46" data-decimals="2" data-prefix="Rp " data-suffix=" T">Rp 9.46 T</span></span>
-            <span class="text-[10px] sm:text-xs font-semibold mt-1 block leading-tight" style="color: var(--text);">Volume Modeled</span>
-            <span class="text-[9px] sm:text-[10px] block leading-tight mt-0.5" style="color: var(--text-muted);">100K+ Transactions</span>
+            <span class="block text-lg sm:text-2xl font-bold font-heading leading-tight" style="color: var(--accent);"><span data-count-to="2" data-suffix=" Journals">2 Journals</span></span>
+            <span class="text-[10px] sm:text-xs font-semibold mt-1 block leading-tight" style="color: var(--text);">Peer-Reviewed Papers</span>
+            <span class="text-[9px] sm:text-[10px] block leading-tight mt-0.5" style="color: var(--text-muted);">JSI &amp; JPMI Published</span>
           </div>
         </div>
       </div>
@@ -72,29 +80,13 @@ import DataAnalystBackground from "./DataAnalystBackground.astro";
           <div class="relative w-full flex justify-center transition-transform duration-300 group-hover:scale-[1.02]">
             <img
               src="/images/profile.webp"
-              alt="Kifansa Naufal Fadhlurrohman — Data Analyst"
+              alt="Kifansa Naufal Fadhlurrohman - Data Analyst & AI/ML Engineer"
               class="w-full max-w-[300px] sm:max-w-[340px] h-auto object-contain filter drop-shadow-xl"
               loading="eager"
             />
           </div>
-          <!-- Info bar -->
-          <div class="mt-3 w-full py-2 px-3 rounded-xl border flex items-center justify-between text-xs font-semibold shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
-            <span class="font-medium" style="color: var(--text);">Telkom University</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold shadow-xs text-[11px]" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Surabaya, ID
-            </span>
-          </div>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Scroll indicator (Smooth, no tacky bounce) -->
-  <div class="hidden sm:block absolute bottom-4 left-1/2 -translate-x-1/2 reveal reveal-delay-6 z-10">
-    <a href="#about" class="flex flex-col items-center gap-1 text-xs font-semibold transition-colors duration-200 hover:text-[var(--text)]" style="color: var(--text-muted);" aria-label="Scroll to About section">
-      <span>Scroll Down</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </a>
   </div>
 </section>

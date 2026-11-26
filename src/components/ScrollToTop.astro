@@ -7,6 +7,7 @@
   type="button"
   aria-label="Scroll to top"
   title="Scroll to top"
+  inert
   class="fixed bottom-6 right-6 z-40 p-0 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-5 scale-90 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border)] touch-manipulation"
   style="background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-lg);"
 >
@@ -104,8 +105,10 @@
         // Toggle button popup visibility after scrolling down 250px
         if (scrollY > 250) {
           scrollBtn.classList.add("show");
+          scrollBtn.inert = false;
         } else {
           scrollBtn.classList.remove("show");
+          scrollBtn.inert = true;
         }
 
         // Calculate and update progress ring
@@ -129,9 +132,10 @@
       window.addEventListener("resize", onScroll, { passive: true });
 
       scrollBtn.addEventListener("click", () => {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({
           top: 0,
-          behavior: "smooth"
+          behavior: reducedMotion ? "auto" : "smooth"
         });
       });
 

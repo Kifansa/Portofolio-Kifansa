@@ -2,6 +2,7 @@ export interface Certification {
   name: string;
   issuer: string;
   date: string;
+  validUntil?: string;
   category: "all" | "bnsp" | "google" | "digitalent";
   track: string;
   image: string;
@@ -9,17 +10,22 @@ export interface Certification {
   courses?: number;
   hours?: number;
   credentialId?: string;
+  registrationNumber?: string;
+  fit?: "cover" | "contain";
 }
 
 export const certifications: Certification[] = [
   {
     name: "Sertifikasi Kompetensi Analis Data (Data Analyst)",
     issuer: "BNSP (LSP Digital Kreatif Solusi)",
-    date: "Aug 2026",
+    date: "Sep 2026",
+    validUntil: "Sep 2029",
     category: "bnsp",
     track: "National Competency",
-    image: "/images/certs/SK KOMPETEN-Analis Data (Data Analyst)-Kifansa Naufal Fadhlurrohman_page-0001.webp",
-    credentialId: "04.0594/LSP-DKS/SRTF/VIII/2026",
+    image: "/images/certs/BNSP_Data Analyst.webp",
+    fit: "contain",
+    credentialId: "63111 2521 0 0000872 2026",
+    registrationNumber: "TIK. 2420 00568 2026",
     verifyUrl: "https://bnsp.go.id/check-certification",
   },
   {
@@ -29,6 +35,7 @@ export const certifications: Certification[] = [
     category: "google",
     track: "Data Analytics & ML",
     image: "/images/certs/Google Advanced Data Analytics.webp",
+    credentialId: "ANXJMLILC9IV",
     verifyUrl: "https://coursera.org/verify/professional-cert/ANXJMLILC9IV",
     courses: 7,
   },
@@ -39,6 +46,7 @@ export const certifications: Certification[] = [
     category: "google",
     track: "Applied Artificial Intelligence",
     image: "/images/certs/Google AI.webp",
+    credentialId: "ZOKE01X12M1V",
     verifyUrl: "https://coursera.org/verify/professional-cert/ZOKE01X12M1V",
     courses: 7,
   },
@@ -49,29 +57,41 @@ export const certifications: Certification[] = [
     category: "google",
     track: "Python Data Analysis",
     image: "/images/certs/Google Data Analysis with Python.webp",
+    credentialId: "4ERW920KM1X2",
     verifyUrl: "https://coursera.org/verify/specialization/4ERW920KM1X2",
     courses: 6,
   },
   {
-    name: "Fundamental of Data Analyst",
+    name: "Fundamental of Machine Learning",
     issuer: "Komdigi · Digital Talent Academy x DQLab",
     date: "Sep 2026",
     category: "digitalent",
-    track: "Data Analyst",
-    image: "/images/certs/DIGITALENT/DATA ANALYST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Fundamental of Data Analyst - DEX - DQLab - Jawa Timur_page-0001.webp",
-    hours: 260,
-    credentialId: "21212186840-80",
+    track: "Machine Learning",
+    image: "/images/certs/DIGITALENT/MACHINE LEARNING/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Fundamental of Machine Learning - DEX - DQLab - Jawa Timur_page-0001.webp",
+    hours: 292,
+    credentialId: "21212200840-65",
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
-    name: "Practical Real Business Application for Data Analyst",
+    name: "Practical Real Business Application using ML",
     issuer: "Komdigi · Digital Talent Academy x DQLab",
     date: "Sep 2026",
     category: "digitalent",
-    track: "Data Analyst",
-    image: "/images/certs/DIGITALENT/DATA ANALYST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Practical Real Business Application for Data Analyst - DEX - DQLab - Jawa Timur_page-0001.webp",
-    hours: 89,
-    credentialId: "21212201840-68",
+    track: "Machine Learning",
+    image: "/images/certs/DIGITALENT/MACHINE LEARNING/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Practical Real Business Application using ML - DEX - DQLab - Jawa Timur_page-0001.webp",
+    hours: 122,
+    credentialId: "21212205840-60",
+    verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
+  },
+  {
+    name: "Mastery in Deep Learning",
+    issuer: "Komdigi · Digital Talent Academy",
+    date: "Sep 2026",
+    category: "digitalent",
+    track: "Machine Learning / Deep Learning",
+    image: "/images/certs/DIGITALENT/MACHINE LEARNING/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Mastery in Deep Learning - DEX - Jawa Timur_page-0001.webp",
+    hours: 27,
+    credentialId: "21212194840-84",
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
@@ -97,6 +117,28 @@ export const certifications: Certification[] = [
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
+    name: "Fundamental of Data Analyst",
+    issuer: "Komdigi · Digital Talent Academy x DQLab",
+    date: "Sep 2026",
+    category: "digitalent",
+    track: "Data Analyst",
+    image: "/images/certs/DIGITALENT/DATA ANALYST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Fundamental of Data Analyst - DEX - DQLab - Jawa Timur_page-0001.webp",
+    hours: 260,
+    credentialId: "21212186840-80",
+    verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
+  },
+  {
+    name: "Practical Real Business Application for Data Analyst",
+    issuer: "Komdigi · Digital Talent Academy x DQLab",
+    date: "Sep 2026",
+    category: "digitalent",
+    track: "Data Analyst",
+    image: "/images/certs/DIGITALENT/DATA ANALYST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Practical Real Business Application for Data Analyst - DEX - DQLab - Jawa Timur_page-0001.webp",
+    hours: 89,
+    credentialId: "21212201840-68",
+    verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
+  },
+  {
     name: "Associate Data Scientist + Python",
     issuer: "Komdigi · Digital Talent Academy",
     date: "Sep 2026",
@@ -105,17 +147,6 @@ export const certifications: Certification[] = [
     image: "/images/certs/DIGITALENT/DATA SCIENTIST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Associate Data Scientist + Python - DEX - Jawa Timur_page-0001.webp",
     hours: 31,
     credentialId: "21212182840-234",
-    verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
-  },
-  {
-    name: "Data Scientist",
-    issuer: "Komdigi · Digital Talent Academy",
-    date: "Sep 2026",
-    category: "digitalent",
-    track: "Data Science",
-    image: "/images/certs/DIGITALENT/DATA SCIENTIST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Data Scientist - DEX - Jawa Timur_page-0001.webp",
-    hours: 18,
-    credentialId: "21212196840-113",
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
@@ -130,25 +161,25 @@ export const certifications: Certification[] = [
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
-    name: "Fundamental of Machine Learning",
-    issuer: "Komdigi · Digital Talent Academy x DQLab",
+    name: "Data Scientist",
+    issuer: "Komdigi · Digital Talent Academy",
     date: "Sep 2026",
     category: "digitalent",
-    track: "Machine Learning",
-    image: "/images/certs/DIGITALENT/MACHINE LEARNING/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Fundamental of Machine Learning - DEX - DQLab - Jawa Timur_page-0001.webp",
-    hours: 292,
-    credentialId: "21212200840-65",
+    track: "Data Science",
+    image: "/images/certs/DIGITALENT/DATA SCIENTIST/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Data Scientist - DEX - Jawa Timur_page-0001.webp",
+    hours: 18,
+    credentialId: "21212196840-113",
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
   {
-    name: "Practical Real Business Application using ML",
-    issuer: "Komdigi · Digital Talent Academy x DQLab",
-    date: "Sep 2026",
+    name: "Intermediate Assistant Web Developer",
+    issuer: "Komdigi · Digital Talent Academy",
+    date: "Jul 2026",
     category: "digitalent",
-    track: "Machine Learning",
-    image: "/images/certs/DIGITALENT/MACHINE LEARNING/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Practical Real Business Application using ML - DEX - DQLab - Jawa Timur_page-0001.webp",
-    hours: 122,
-    credentialId: "21212205840-60",
+    track: "Web Development",
+    image: "/images/certs/DIGITALENT/WEB DEVELOPMENT/Sertifikat_KIFANSA NAUFAL FADHLURROHMAN_Intermediate Assistant Web Developer - DEX - Jawa Timur_page-0001.webp",
+    hours: 12.5,
+    credentialId: "21212447840-167",
     verifyUrl: "https://digitalent.komdigi.go.id/cek-sertifikat",
   },
 ];

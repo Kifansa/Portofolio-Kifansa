@@ -1,0 +1,30 @@
+---
+// Footer.astro - Minimalist Single-Row Site Footer
+---
+
+<footer class="relative z-10 border-t" style="background: var(--bg-card); border-color: var(--border);">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img
+          src="/images/logo.webp"
+          alt="Kifansa Logo"
+          class="w-8 h-8 object-contain shrink-0"
+          loading="lazy"
+        />
+        <div>
+          <p class="font-heading font-bold text-sm sm:text-base" style="color: var(--text);">
+            Kifansa Naufal Fadhlurrohman
+          </p>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+            Data Analyst &amp; AI/ML Engineer · Indonesia (UTC+7)
+          </p>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm sm:text-right" style="color: var(--text-muted);">
+        &copy; 2026 Kifansa Naufal Fadhlurrohman. All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>

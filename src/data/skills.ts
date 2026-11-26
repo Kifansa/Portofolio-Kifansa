@@ -18,4 +18,7 @@ export const tools: ToolItem[] = [
   { name: "R Programming", icon: "r" },
   { name: "Java", icon: "java" },
   { name: "HTML5 & CSS3", icon: "htmlcss" },
+  { name: "SQLite", icon: "sqlite" },
+  { name: "SAP ERP (SCM 500)", icon: "sap" },
+  { name: "React", icon: "react" },
 ];

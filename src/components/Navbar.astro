@@ -5,14 +5,15 @@ const navLinks = [
   { label: "About", href: "#about" },
   { label: "Education", href: "#education" },
   { label: "Tools & Stack", href: "#tools" },
-  { label: "Certifications", href: "#certifications" },
   { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
+  { label: "Certifications", href: "#certifications" },
+  { label: "Publications", href: "#publications" },
   { label: "Contact", href: "#contact" },
 ];
 ---
 
-<nav
+<header
   id="navbar"
   class="fixed top-0 left-0 right-0 z-50 transition-all duration-200 py-3"
 >
@@ -39,19 +40,25 @@ const navLinks = [
       </a>
 
       <!-- Desktop Nav Links -->
-      <div class="hidden md:flex items-center gap-1 lg:gap-1.5 p-1 rounded-full border" style="background: var(--bg-card); border-color: var(--border);">
+      <nav id="desktop-nav-pill" aria-label="Primary navigation" class="hidden lg:flex relative items-center gap-0.5 xl:gap-1 p-1 rounded-full border" style="background: var(--bg-card); border-color: var(--border);">
+        <span
+          id="nav-active-pill"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full border opacity-0 transition-all duration-200 ease-out"
+          style="background: var(--bg-surface); border-color: var(--border); box-shadow: var(--shadow);"
+        ></span>
         {
           navLinks.map((link) => (
             <a
               href={link.href}
-              class="nav-link px-2.5 lg:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200"
+              class="nav-link relative z-10 border border-transparent px-2.5 xl:px-3 py-1.5 text-xs font-semibold rounded-full transition-colors duration-200 whitespace-nowrap"
               style="color: var(--text-muted);"
             >
               {link.label}
             </a>
           ))
         }
-      </div>
+      </nav>
 
       <!-- Right side: Theme Toggle + Mobile Menu -->
       <div class="flex items-center gap-2">
@@ -60,17 +67,18 @@ const navLinks = [
         <!-- Mobile hamburger -->
         <button
           id="mobile-menu-btn"
-          class="md:hidden flex items-center justify-center w-9 h-9 rounded-full border transition-colors duration-200 touch-manipulation"
+          class="lg:hidden flex items-center justify-center w-11 h-11 rounded-full border transition-colors duration-200 touch-manipulation"
           style="color: var(--text-muted); background: var(--bg-card); border-color: var(--border);"
           aria-label="Toggle mobile menu"
+          aria-controls="mobile-menu"
           aria-expanded="false"
         >
-          <svg id="menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
-          <svg id="close-icon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="close-icon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -79,9 +87,11 @@ const navLinks = [
     </div>
 
     <!-- Mobile Menu Panel -->
-    <div
+    <nav
       id="mobile-menu"
-      class="md:hidden overflow-hidden transition-all duration-200 max-h-0 opacity-0 mt-2 rounded-2xl border"
+      aria-label="Mobile navigation"
+      inert
+      class="lg:hidden overflow-hidden transition-all duration-200 max-h-0 opacity-0 mt-2 rounded-2xl border"
       style="background: var(--bg-card); border-color: var(--border); box-shadow: var(--shadow-lg);"
     >
       <div class="p-3 space-y-1">
@@ -97,17 +107,17 @@ const navLinks = [
           ))
         }
       </div>
-    </div>
+    </nav>
   </div>
-</nav>
+</header>
 
 <style>
   #navbar.scrolled .navbar-container {
     background: var(--bg-card);
     border-color: var(--border);
     box-shadow: var(--shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
   }
 
   .nav-link:hover,
@@ -118,9 +128,6 @@ const navLinks = [
 
   .nav-link.active {
     color: var(--text) !important;
-    background: var(--bg-surface) !important;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
   }
 </style>
 
@@ -138,6 +145,7 @@ const navLinks = [
       isOpen = false;
       mobileMenu.style.maxHeight = "0";
       mobileMenu.style.opacity = "0";
+      mobileMenu.inert = true;
       menuIcon.classList.remove("hidden");
       closeIcon.classList.add("hidden");
       mobileBtn.setAttribute("aria-expanded", "false");
@@ -162,6 +170,7 @@ const navLinks = [
       isOpen = !isOpen;
       mobileBtn.setAttribute("aria-expanded", isOpen.toString());
       if (isOpen) {
+        mobileMenu.inert = false;
         mobileMenu.style.maxHeight = mobileMenu.scrollHeight + "px";
         mobileMenu.style.opacity = "1";
         menuIcon.classList.add("hidden");
@@ -193,23 +202,82 @@ const navLinks = [
       }
     });
 
-    // Active link tracking
-    const sections = document.querySelectorAll("section[id]");
-    const navLinks = document.querySelectorAll(".nav-link");
-    const observerOptions = { threshold: 0.3, rootMargin: "-80px 0px -50% 0px" };
+    // Active link tracking + sliding indicator pill
+    const sections = Array.from(document.querySelectorAll("section[id]"));
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+    const navPillContainer = document.getElementById("desktop-nav-pill");
+    const activePill = document.getElementById("nav-active-pill");
+    let currentActiveId = "";
 
-    const activeObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          navLinks.forEach((link) => link.classList.remove("active"));
-          const activeLink = document.querySelector(
-            '.nav-link[href="#' + entry.target.id + '"]'
-          );
-          if (activeLink) activeLink.classList.add("active");
-        }
+    function moveActivePill(activeLink) {
+      if (!activePill || !navPillContainer) return;
+      if (!activeLink || navPillContainer.offsetParent === null) {
+        activePill.style.opacity = "0";
+        return;
+      }
+      activePill.style.width = activeLink.offsetWidth + "px";
+      activePill.style.transform = "translateX(" + activeLink.offsetLeft + "px)";
+      activePill.style.opacity = "1";
+    }
+
+    function setActiveSection(id) {
+      if (!id) {
+        currentActiveId = "";
+        navLinks.forEach((link) => link.classList.remove("active"));
+        if (activePill) activePill.style.opacity = "0";
+        return;
+      }
+      if (currentActiveId === id) return;
+      currentActiveId = id;
+      let matchedLink = null;
+      navLinks.forEach((link) => {
+        const isMatch = link.getAttribute("href") === "#" + id;
+        link.classList.toggle("active", isMatch);
+        if (isMatch) matchedLink = link;
       });
+      moveActivePill(matchedLink);
+    }
+
+    function updateActiveSectionFromScroll() {
+      const probeY = window.scrollY + 150;
+      let matchedId = "";
+      for (let i = 0; i < sections.length; i++) {
+        const sec = sections[i];
+        if (!sec.id || sec.id === "hero") continue;
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        if (probeY >= top && probeY < bottom) {
+          matchedId = sec.id;
+          break;
+        }
+      }
+      if (!matchedId && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        const lastSec = sections[sections.length - 1];
+        if (lastSec?.id && lastSec.id !== "hero") matchedId = lastSec.id;
+      }
+      setActiveSection(matchedId);
+    }
+
+    const observerOptions = { threshold: 0, rootMargin: "-20% 0px -70% 0px" };
+    const activeObserver = new IntersectionObserver((entries) => {
+      const intersecting = entries.find((entry) => entry.isIntersecting);
+      if (intersecting) {
+        if (intersecting.target.id === "hero") {
+          setActiveSection("");
+        } else {
+          setActiveSection(intersecting.target.id);
+        }
+      } else {
+        updateActiveSectionFromScroll();
+      }
     }, observerOptions);
 
     sections.forEach((section) => activeObserver.observe(section));
+    window.addEventListener("scroll", updateActiveSectionFromScroll, { passive: true });
+    window.addEventListener("resize", () => {
+      const activeLink = document.querySelector(".nav-link.active");
+      moveActivePill(activeLink);
+    });
+    updateActiveSectionFromScroll();
   })();
 </script>

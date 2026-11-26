@@ -23,3 +23,8 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Internal AI assistant context & instructions
+PROJECT_CONTEXT.md
+AGENTS.md
+CLAUDE.md

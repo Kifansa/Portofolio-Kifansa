@@ -10,16 +10,16 @@ interface Props {
   canonicalUrl?: string;
 }
 
-const {
-  title = "Kifansa Naufal Fadhlurrohman | Portfolio",
-  description = "Portofolio Kifansa Naufal Fadhlurrohman - Mahasiswa Sistem Informasi & Data Analyst yang berfokus pada analisis data dan machine learning.",
-  keywords = "Kifansa, Kifansa Naufal, Kifansa Naufal Fadhlurrohman, Portofolio Kifansa, Data Analyst, Data Analytics, Python, SQL, Tableau, Machine Learning, Telkom University Surabaya, Sistem Informasi",
-  ogDescription = "Personal portfolio and project showcase of Kifansa Naufal Fadhlurrohman.",
-  image = "https://kifansa.my.id/images/profile.webp",
-  canonicalUrl = "https://kifansa.my.id/",
-} = Astro.props;
+const siteUrl = (Astro.site?.origin ?? "https://www.kifansa.my.id").replace(/\/$/, "");
 
-const siteUrl = "https://kifansa.my.id";
+const {
+  title = "Kifansa Naufal Fadhlurrohman | Data Analyst & AI/ML Engineer",
+  description = "Portfolio of Kifansa Naufal Fadhlurrohman, BNSP & Google-certified Data Analyst and AI/ML Engineer building automated Python, SQL, and RAG workflows alongside Tableau, Power BI, and Looker Studio analytics.",
+  keywords = "Kifansa, Kifansa Naufal, Kifansa Naufal Fadhlurrohman, Data Analyst, AI ML Engineer, Machine Learning Engineer, Data Scientist, Python, SQL, RAG, FAISS, NLP, Deep Learning, Tableau, Power BI, Looker Studio, R Programming, SAP ERP, Telkom University Surabaya, Information Systems",
+  ogDescription = "Data Analyst & AI/ML Engineer building decision-focused analytics, automated Python and SQL pipelines, and grounded RAG systems.",
+  image = `${siteUrl}/images/og-card.png`,
+  canonicalUrl = new URL(Astro.url.pathname, `${siteUrl}/`).href,
+} = Astro.props;
 
 const schemaJson = {
   "@context": "https://schema.org",
@@ -36,10 +36,10 @@ const schemaJson = {
         "Kifansa Fadhlurrohman",
         "Kifansa Naufal F"
       ],
-      "jobTitle": "Data Analyst",
+      "jobTitle": "Data Analyst & AI/ML Engineer",
       "description": description,
       "url": siteUrl,
-      "image": image,
+      "image": `${siteUrl}/images/profile.webp`,
       "sameAs": [
         "https://www.linkedin.com/in/kifansanaufal",
         "https://github.com/Kifansa",
@@ -51,15 +51,22 @@ const schemaJson = {
       },
       "knowsAbout": [
         "Data Analysis",
-        "Data Analytics",
-        "Machine Learning",
+        "Data Science",
+        "Machine Learning Engineering",
+        "Retrieval-Augmented Generation (RAG)",
+        "Natural Language Processing (NLP)",
+        "Deep Learning",
+        "FAISS",
         "Python",
         "SQL",
+        "SQLite",
         "Tableau",
         "Power BI",
+        "Google Looker Studio",
+        "R Programming",
         "Business Intelligence",
-        "Exploratory Data Analysis",
-        "Predictive Modeling"
+        "Business Process Improvement",
+        "SAP ERP"
       ]
     },
     {
@@ -71,7 +78,7 @@ const schemaJson = {
       "publisher": {
         "@id": `${siteUrl}/#person`
       },
-      "inLanguage": ["id-ID", "en-US"]
+      "inLanguage": ["en-US", "id-ID"]
     },
     {
       "@type": "ProfilePage",
@@ -122,10 +129,13 @@ const schemaJson = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={ogDescription} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:alt" content="Kifansa Naufal Fadhlurrohman - Data Analyst Portfolio" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Kifansa Naufal Fadhlurrohman - Data Analyst & AI/ML Engineer Portfolio" />
     <meta property="og:site_name" content="Kifansa Naufal Fadhlurrohman | Portfolio" />
-    <meta property="og:locale" content="id_ID" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -133,7 +143,7 @@ const schemaJson = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={image} />
-    <meta name="twitter:image:alt" content="Kifansa Naufal Fadhlurrohman - Data Analyst Portfolio" />
+    <meta name="twitter:image:alt" content="Kifansa Naufal Fadhlurrohman - Data Analyst & AI/ML Engineer Portfolio" />
 
     <!-- Mobile App & Theme Styling -->
     <meta name="theme-color" content="#09090B" />
@@ -158,12 +168,19 @@ const schemaJson = {
     <!-- Fonts preconnect & stylesheet -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Structured Data (JSON-LD) for Google Knowledge Graph & Rich Results -->
     <script type="application/ld+json" set:html={JSON.stringify(schemaJson)} />
   </head>
   <body class="min-h-screen antialiased selection:bg-neutral-900 selection:text-white dark:selection:bg-white dark:selection:text-black">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:text-xs focus:font-bold shadow-lg"
+      style="background: var(--btn-primary-bg); color: var(--btn-primary-text);"
+    >
+      Skip to main content
+    </a>
     <slot />
     <ScrollToTop />
 

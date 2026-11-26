@@ -124,7 +124,7 @@ export default function ThemeToggle() {
     <button
       ref={buttonRef}
       onClick={handleToggle}
-      className="relative flex items-center justify-center w-9 h-9 rounded-full border shadow-xs transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer touch-manipulation"
+      className="relative flex items-center justify-center w-11 h-11 rounded-full border shadow-xs transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer touch-manipulation"
       style={{
         borderColor: "var(--border)",
         backgroundColor: "var(--bg-surface)",

@@ -1,20 +1,70 @@
 ---
 import { experiences } from "../data/experience";
+
+const allCount = experiences.length;
+const workCount = experiences.filter((e) => e.type === "work").length;
+const orgCount = experiences.filter((e) => e.type === "organization").length;
 ---
 
 <section id="experience" class="py-16 sm:py-20 lg:py-28 relative">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-10 sm:mb-14">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8 sm:mb-10">
       <div class="reveal-left">
-        <p class="section-eyebrow">Work & Leadership</p>
         <h2 class="section-heading" style="color: var(--text);">
           Experience
         </h2>
-        <div class="section-line"></div>
       </div>
       <p class="reveal-right max-w-md text-sm sm:text-base lg:text-right lg:pb-2" style="color: var(--text-muted);">
-        Professional work, teaching assistantships, and organizational leadership in technology and data analytics.
+        AI engineering, technical writing, teaching assistantships, research, and organizational leadership across technology and analytics.
       </p>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div
+      class="reveal reveal-delay-1 mb-8 p-3 sm:p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+      style="background: var(--bg-card); border-color: var(--border);"
+    >
+      <div
+        class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0"
+        id="exp-filter-group"
+        role="tablist"
+        aria-label="Filter experience by category"
+      >
+        <button
+          type="button"
+          class="exp-filter-btn active px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0"
+          data-filter="all"
+          role="tab"
+          aria-selected="true"
+        >
+          All
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold exp-count-badge">{allCount}</span>
+        </button>
+        <button
+          type="button"
+          class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0"
+          data-filter="work"
+          role="tab"
+          aria-selected="false"
+        >
+          Work, Teaching &amp; Research
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold exp-count-badge">{workCount}</span>
+        </button>
+        <button
+          type="button"
+          class="exp-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 shrink-0"
+          data-filter="organization"
+          role="tab"
+          aria-selected="false"
+        >
+          Leadership &amp; Organizations
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold exp-count-badge">{orgCount}</span>
+        </button>
+      </div>
+
+      <span id="exp-counter-label" class="text-xs font-semibold tabular-nums shrink-0" style="color: var(--text-muted);">
+        Showing {allCount} of {allCount}
+      </span>
     </div>
 
     <!-- Timeline Container -->
@@ -29,7 +79,7 @@ import { experiences } from "../data/experience";
         <!-- Work and Organizational Experiences (Ordered Newest to Oldest) -->
         {
           experiences.map((exp, idx) => (
-            <div class={`reveal reveal-delay-${Math.min(idx + 1, 6)} relative pl-8 sm:pl-20`}>
+            <div class={`exp-item reveal reveal-delay-${Math.min(idx + 1, 6)} relative pl-8 sm:pl-20`} data-type={exp.type}>
               {/* Timeline dot */}
               <div
                 class="absolute left-[5px] sm:left-[25px] top-1.5 w-3.5 h-3.5 rounded-full ring-4 shadow-sm"
@@ -37,7 +87,7 @@ import { experiences } from "../data/experience";
               />
 
               {/* Card */}
-              <div class="card rounded-3xl p-4 sm:p-6 transition-all duration-300 hover:scale-[1.01] shadow-xs">
+              <div class="card rounded-3xl p-4 sm:p-6 transition-all duration-300 shadow-xs">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                   <div>
                     <h3 class="font-heading font-bold text-base sm:text-lg" style="color: var(--text);">
@@ -47,17 +97,31 @@ import { experiences } from "../data/experience";
                       {exp.organization}
                     </p>
                   </div>
-                  <span
-                    class="shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border"
-                    style="color: var(--text); background: var(--bg-surface); border-color: var(--border);"
-                  >
-                    {exp.period.includes("Present") ? (
-                      <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--text);"></span>
-                    ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0 self-start sm:self-auto">
+                    {exp.workMode && (
+                      <span
+                        class="inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-full border"
+                        style={
+                          exp.workMode === "Remote"
+                            ? "background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;"
+                            : "color: var(--text-muted); background: var(--bg-surface); border-color: var(--border);"
+                        }
+                      >
+                        {exp.workMode}
+                      </span>
                     )}
-                    {exp.period}
-                  </span>
+                    <span
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border"
+                      style="color: var(--text); background: var(--bg-surface); border-color: var(--border);"
+                    >
+                      {exp.period.includes("Present") ? (
+                        <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--text);"></span>
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                      )}
+                      {exp.period}
+                    </span>
+                  </div>
                 </div>
 
                 <ul class="space-y-2 mt-3">
@@ -76,3 +140,82 @@ import { experiences } from "../data/experience";
     </div>
   </div>
 </section>
+
+<style is:global>
+  .exp-filter-btn.active {
+    background: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+    border-color: transparent !important;
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  .exp-filter-btn.active .exp-count-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: inherit;
+  }
+
+  .dark .exp-filter-btn.active .exp-count-badge {
+    background: rgba(0, 0, 0, 0.25);
+    color: inherit;
+  }
+
+  .exp-filter-btn:not(.active) {
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .exp-filter-btn:not(.active) .exp-count-badge {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  .exp-filter-btn:not(.active):hover {
+    border-color: var(--text);
+    color: var(--text);
+    background: var(--bg-surface-hover);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const expItems = Array.from(document.querySelectorAll(".exp-item"));
+    const expFilterBtns = document.querySelectorAll(".exp-filter-btn");
+    const counterLabel = document.getElementById("exp-counter-label");
+    let currentExpFilter = "all";
+
+    function applyExperienceFilter(filterVal) {
+      let visibleCount = 0;
+      expItems.forEach((item) => {
+        const matches = filterVal === "all" || item.getAttribute("data-type") === filterVal;
+        if (matches) {
+          item.classList.remove("hidden");
+          item.classList.add("revealed");
+          visibleCount++;
+        } else {
+          item.classList.add("hidden");
+        }
+      });
+
+      if (counterLabel) {
+        counterLabel.textContent = `Showing ${visibleCount} of ${expItems.length}`;
+      }
+    }
+
+    expFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filterVal = btn.getAttribute("data-filter") || "all";
+        if (currentExpFilter !== filterVal) {
+          currentExpFilter = filterVal;
+          expFilterBtns.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          applyExperienceFilter(filterVal);
+        }
+      });
+    });
+  })();
+</script>

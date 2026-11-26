@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 function SendIcon() {
@@ -35,40 +35,92 @@ function LoaderIcon() {
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+}
+
 export default function ContactForm() {
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "", botcheck: "" });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMessage, setErrorMessage] = useState("");
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearResetTimer = () => {
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearResetTimer();
+  }, []);
+
+  const handleFieldChange = (field: "name" | "email" | "message", value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (status === "error") {
+      setStatus("idle");
+      setErrorMessage("");
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    
-    // Hardening: Client-side validation & sanitization
+    clearResetTimer();
+
+    if (formData.botcheck.trim()) {
+      setStatus("success");
+      setFormData({ name: "", email: "", message: "", botcheck: "" });
+      return;
+    }
+
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
     const trimmedMessage = formData.message.trim();
+    const nextErrors: FieldErrors = {};
 
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setStatus("error");
-      setErrorMessage("Please fill out all required fields.");
-      return;
+    if (!trimmedName) {
+      nextErrors.name = "Please enter your name.";
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!trimmedEmail) {
+      nextErrors.email = "Please enter your email address.";
+    } else if (!emailRegex.test(trimmedEmail)) {
+      nextErrors.email = "Please provide a valid email address.";
+    }
+
+    if (!trimmedMessage) {
+      nextErrors.message = "Please enter a brief message.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       setStatus("error");
-      setErrorMessage("Please provide a valid email address.");
+      setErrorMessage("Please review the highlighted fields above.");
       return;
     }
 
+    const accessKey = ((import.meta as any).env?.PUBLIC_WEB3FORMS_KEY || "").trim();
+    if (!accessKey || accessKey === "YOUR_WEB3FORMS_ACCESS_KEY") {
+      setStatus("error");
+      setErrorMessage("Contact form is temporarily unavailable. Please email kifansanf@gmail.com directly.");
+      return;
+    }
+
+    setFieldErrors({});
     setStatus("loading");
     setErrorMessage("");
 
     try {
-      const accessKey = (import.meta as any).env?.PUBLIC_WEB3FORMS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY";
-      
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s network timeout
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
 
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -79,29 +131,29 @@ export default function ContactForm() {
           name: trimmedName,
           email: trimmedEmail,
           message: trimmedMessage,
+          botcheck: false,
           from_name: "Portfolio Contact Form",
         }),
       });
 
       clearTimeout(timeoutId);
+      const data = await res.json().catch(() => null);
 
-      if (res.ok) {
+      if (res.ok && data?.success === true) {
         setStatus("success");
-        setFormData({ name: "", email: "", message: "" });
-        setTimeout(() => setStatus("idle"), 6000);
+        setFormData({ name: "", email: "", message: "", botcheck: "" });
+        resetTimerRef.current = setTimeout(() => setStatus("idle"), 6000);
       } else {
         setStatus("error");
-        setErrorMessage("Transmission encountered an issue. Please retry or email directly.");
-        setTimeout(() => setStatus("idle"), 7000);
+        setErrorMessage("Message could not be sent. Please try again, or email kifansanf@gmail.com directly.");
       }
     } catch (err: any) {
       setStatus("error");
       if (err?.name === "AbortError") {
         setErrorMessage("Network request timed out. Please check your connection or email directly.");
       } else {
-        setErrorMessage("Something went wrong. Please email directly at kifansanf@gmail.com");
+        setErrorMessage("Something went wrong. Please email directly at kifansanf@gmail.com.");
       }
-      setTimeout(() => setStatus("idle"), 7000);
     }
   };
 
@@ -123,9 +175,20 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 w-full flex flex-col justify-between flex-1" noValidate>
+      <input
+        type="text"
+        name="botcheck"
+        value={formData.botcheck}
+        onChange={(e) => setFormData((prev) => ({ ...prev, botcheck: e.target.value }))}
+        className="hidden"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
+
       <div>
         <label htmlFor="name" className="block text-sm font-semibold mb-1.5 text-center sm:text-left" style={{ color: "var(--text-muted)" }}>
-          Your Name <span className="text-red-400" aria-hidden="true">*</span>
+          Your Name <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
         </label>
         <input
           id="name"
@@ -134,19 +197,26 @@ export default function ContactForm() {
           required
           autoComplete="name"
           maxLength={100}
+          aria-invalid={Boolean(fieldErrors.name)}
+          aria-describedby={fieldErrors.name ? "name-error" : undefined}
           value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          onChange={(e) => handleFieldChange("name", e.target.value)}
           className="w-full px-4 py-2.5 rounded-xl border text-base sm:text-sm outline-none transition-all duration-200 text-left placeholder:text-left shadow-sm min-w-0"
           style={inputStyle}
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder="e.g. Alex Henderson"
         />
+        {fieldErrors.name && (
+          <p id="name-error" className="text-xs font-medium text-red-700 dark:text-red-400 mt-1">
+            {fieldErrors.name}
+          </p>
+        )}
       </div>
 
       <div>
         <label htmlFor="email" className="block text-sm font-semibold mb-1.5 text-left" style={{ color: "var(--text-muted)" }}>
-          Email Address <span className="text-red-400" aria-hidden="true">*</span>
+          Email Address <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
         </label>
         <input
           id="email"
@@ -155,20 +225,27 @@ export default function ContactForm() {
           required
           autoComplete="email"
           maxLength={120}
+          aria-invalid={Boolean(fieldErrors.email)}
+          aria-describedby={fieldErrors.email ? "email-error" : undefined}
           value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          onChange={(e) => handleFieldChange("email", e.target.value)}
           className="w-full px-4 py-2.5 rounded-xl border text-base sm:text-sm outline-none transition-all duration-200 text-left placeholder:text-left shadow-sm min-w-0"
           style={inputStyle}
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder="alex@company.com"
         />
+        {fieldErrors.email && (
+          <p id="email-error" className="text-xs font-medium text-red-700 dark:text-red-400 mt-1">
+            {fieldErrors.email}
+          </p>
+        )}
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label htmlFor="message" className="block text-sm font-semibold text-left" style={{ color: "var(--text-muted)" }}>
-            Message <span className="text-red-400" aria-hidden="true">*</span>
+            Message <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
           </label>
           <span className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
             {formData.message.length}/2000
@@ -180,14 +257,21 @@ export default function ContactForm() {
           required
           rows={4}
           maxLength={2000}
+          aria-invalid={Boolean(fieldErrors.message)}
+          aria-describedby={fieldErrors.message ? "message-error" : undefined}
           value={formData.message}
-          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+          onChange={(e) => handleFieldChange("message", e.target.value)}
           className="w-full px-4 py-2.5 rounded-xl border text-base sm:text-sm outline-none resize-none transition-all duration-200 text-left placeholder:text-left shadow-sm min-w-0"
           style={inputStyle}
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder="Describe your project, question, or opportunity..."
         />
+        {fieldErrors.message && (
+          <p id="message-error" className="text-xs font-medium text-red-700 dark:text-red-400 mt-1">
+            {fieldErrors.message}
+          </p>
+        )}
       </div>
 
       <AnimatePresence mode="wait">
@@ -198,7 +282,7 @@ export default function ContactForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             role="status"
-            className="flex items-center justify-center sm:justify-start gap-2 text-emerald-400 text-xs sm:text-sm font-semibold text-center sm:text-left p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+            className="flex items-center justify-center sm:justify-start gap-2 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold text-center sm:text-left p-3 rounded-xl bg-emerald-500/10 border border-emerald-600/30 dark:border-emerald-500/25"
           >
             <CheckIcon />
             Message sent successfully! I will reply to you promptly.
@@ -210,17 +294,18 @@ export default function ContactForm() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             role="alert"
-            className="flex flex-col gap-1 text-red-400 text-xs sm:text-sm font-medium text-center sm:text-left p-3 rounded-xl bg-red-500/10 border border-red-500/20"
+            className="flex flex-col gap-1 text-red-700 dark:text-red-400 text-xs sm:text-sm font-medium text-center sm:text-left p-3 rounded-xl bg-red-500/10 border border-red-600/30 dark:border-red-500/25"
           >
             <div className="flex items-center justify-center sm:justify-start gap-2">
               <AlertIcon />
-              <span>{errorMessage || "Transmission error. Please email directly."}</span>
+              <span>{errorMessage || "Message could not be sent. Please email kifansanf@gmail.com directly."}</span>
             </div>
             <a
               href="mailto:kifansanf@gmail.com?subject=Inquiry%20from%20Portfolio"
-              className="text-[11px] underline text-sky-400 hover:text-sky-300 font-semibold self-center sm:self-start mt-0.5"
+              className="text-[11px] underline font-semibold self-center sm:self-start mt-0.5 transition-opacity hover:opacity-80"
+              style={{ color: "var(--text)" }}
             >
-              Click here to launch your email client →
+              Email kifansanf@gmail.com
             </a>
           </motion.div>
         ) : null}

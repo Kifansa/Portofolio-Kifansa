@@ -24,23 +24,61 @@ export interface Project {
   metrics: ProjectMetric[];
   slides: ProjectSlide[];
   liveUrl?: string;
+  liveLabel?: string;
   githubUrl?: string;
 }
 
 export const projects: Project[] = [
+  {
+    id: "siberharian-rag-dss",
+    title: "SiberHarian: Automated Cybersecurity Intelligence & RAG Decision Support System",
+    category: "AI & Machine Learning Engineering",
+    badge: "AI & Machine Learning Engineering",
+    summary:
+      "Automated daily cybersecurity intelligence and RAG decision support system built for JatimProv-CSIRT (East Java Government Cybersecurity Team, Diskominfo Jawa Timur). Scrapes, deduplicates, classifies, and grounds threat alerts in verified security frameworks.",
+    problem:
+      "Cybersecurity analysts at JatimProv-CSIRT had to monitor fast-moving threat advisories every day. Manual filtering consumed hours and increased the risk of unverified AI summaries.",
+    architecture:
+      "Built a scheduled daily Python pipeline that scrapes public cybersecurity feeds and normalizes articles. Runs semantic deduplication with multilingual embeddings and FAISS indexing, grounds an LLM via RAG in eCSIRT, MITRE ATT&CK, MITRE D3FEND, and NIST CSF 2.0, archives history in SQLite, and publishes to two interfaces.",
+    impact:
+      "Reduced AI hallucinations using retrieval grounding, deterministic confidence thresholds, and human-in-the-loop verification. Converts raw daily threat feeds into structured, prioritized mitigation briefs.",
+    tools: [
+      "Python",
+      "Retrieval-Augmented Generation (RAG)",
+      "FAISS",
+      "NLP",
+      "Web Scraping",
+      "SQLite",
+      "Decision Support System",
+    ],
+    metrics: [
+      { label: "Automated Cadence", value: "Daily", desc: "Zero-touch scheduled pipeline" },
+      { label: "Grounded RAG", value: "4 Frameworks", desc: "eCSIRT, MITRE ATT&CK/D3FEND, NIST CSF 2.0" },
+      { label: "Delivery Channels", value: "2 Interfaces", desc: "Analyst DSS dashboard & public portal" },
+    ],
+    slides: [
+      {
+        title: "SiberHarian Threat Intelligence Portal & Grounded RAG DSS",
+        image: "/images/projects/SIberHarian.webp",
+        description:
+          "Automated daily ingestion, FAISS semantic deduplication, 4-framework grounded RAG engine, SQLite historical archiving, and dual-interface analyst and public brief delivery.",
+      },
+    ],
+    githubUrl: "https://github.com/Kifansa",
+  },
   {
     id: "automotive-ev-bi",
     title: "Indonesia Automotive Sales & EV Adoption Intelligence System",
     category: "Strategic Business Intelligence & Market Analytics",
     badge: "Business Intelligence",
     summary:
-      "Enterprise multi-brand automotive sales intelligence system analyzing 100,000+ transaction records to track EV adoption velocity, buyer demographics, credit financing reliance, and regional dealership performance.",
+      "Multi-brand automotive sales intelligence system analyzing 100,000+ transaction records. Tracks EV adoption velocity, buyer demographics, financing reliance, and regional dealership performance.",
     problem:
-      "Indonesia's automotive landscape is experiencing an unprecedented structural shift with rapid EV penetration. Dealership networks, OEMs, and financing institutions lacked centralized intelligence to measure model-level demand, evaluate CSAT vulnerabilities, and optimize multi-province inventory.",
+      "Indonesia's automotive market is shifting rapidly toward electric vehicles. Dealerships, OEMs, and financing partners lacked centralized intelligence to track model demand, satisfaction gaps, and regional inventory.",
     architecture:
-      "Engineered automated data cleaning in Python (Pandas) across 100K+ transaction rows. Built a 5-page enterprise Tableau Public dashboard featuring dynamic parameter switches, multi-dimensional drill-downs, and customer sentiment cross-tabs.",
+      "Built automated data cleaning workflows in Python (Pandas) across 100K+ transaction rows. Designed a 5-page interactive Tableau Public dashboard with dynamic parameters, drill-downs, and CSAT cross-tabs.",
     impact:
-      "Formulated 3 executive directives: (1) Upgrade dealer service quality metrics to resolve a 3.0/5.0 CSAT plateau, (2) Deploy customized credit incentives for high-velocity EV models (BYD Dolphin/Seal/M6), and (3) Rebalance inventory toward Java and regional urban growth corridors.",
+      "Delivered 3 executive recommendations: raise dealer service standards above a 3.0/5.0 CSAT plateau, offer tailored credit incentives for leading EV models (BYD Dolphin, Seal, M6), and rebalance inventory toward Java urban corridors.",
     tools: [
       "Tableau Public",
       "Python (Pandas)",
@@ -73,86 +111,87 @@ export const projects: Project[] = [
       {
         title: "Financial & Loan Tenure Analysis",
         image: "/images/projects/dashboard-slide-4.webp",
-        description: "Cash vs credit ratio, loan tenure distribution (12–60 months), and dealer financing metrics.",
+        description: "Cash vs credit ratio, loan tenure distribution (12-60 months), and dealer financing metrics.",
       },
       {
         title: "Strategic Recommendations",
         image: "/images/projects/dashboard-slide-5.webp",
-        description: "Executive business directives for automotive dealerships, OEMs, and financing partners.",
+        description: "Executive business recommendations for automotive dealerships, OEMs, and financing partners.",
       },
     ],
     liveUrl:
       "https://public.tableau.com/app/profile/kifansa.naufal.fadhlurrohman/viz/IndonesiaCarSales-Kifansa/InsightKesimpulan",
+    liveLabel: "Open Live Dashboard",
     githubUrl: "https://github.com/Kifansa",
   },
   {
     id: "bbm-sentiment-nlp",
-    title: "Macro-Policy Sentiment & Big Data NLP Pipeline: Non-Subsidized Fuel Hikes",
-    category: "Big Data Engineering & Machine Learning (NLP)",
-    badge: "Big Data Engineering",
+    title: "Macro-Policy Sentiment & Automated NLP Pipeline: Non-Subsidized Fuel Hikes",
+    category: "NLP & Automated Sentiment Pipeline",
+    badge: "NLP & Automated Sentiment Pipeline",
     teamBadge: "Collaborative Team Project (3-Contributor Squad)",
     summary:
-      "End-to-end Big Data pipeline combining automated API news ingestion, YouTube comment scraping, and NLP sentiment classification to measure real-time economic public anxiety following sudden fuel price hikes in Indonesia.",
+      "Automated NLP pipeline combining News API ingestion, YouTube comment scraping, and Google Looker Studio reporting. Measures public economic reaction following non-subsidized fuel price hikes in Indonesia.",
     problem:
-      "Sudden price adjustments in non-subsidized fuel (Pertamax series) trigger immediate macroeconomic anxiety. Public institutions and market analysts lacked an automated, objective pipeline to measure grassroots sentiment velocity across digital discussion streams.",
+      "Sudden price hikes in non-subsidized fuel (Pertamax series) trigger immediate macroeconomic anxiety. Institutions and market analysts lacked an objective pipeline to track grassroots sentiment across digital discussions.",
     architecture:
-      "Collaborated in a 3-contributor engineering team to orchestrate a complete multi-source ETL pipeline: ingested 578 news articles and discussion threads via News API and YouTube Data scraping → normalized unstructured text → trained an NLP sentiment classifier → rendered time-series reaction telemetry.",
+      "Collaborated in a 3-contributor squad to ingest 578 news articles and comments (May 4 to Jun 19) via News API and YouTube scraping. Normalized Indonesian text, classified polarity across three sentiment classes, and published time-series telemetry in Google Looker Studio.",
     impact:
-      "Quantified a 60.2% negative sentiment ratio (348 records) dominated by purchasing power concerns, isolated high-frequency keyword clusters ('subsidi', 'daya beli', 'pertamax'), and pinpointed secondary reaction spikes to evaluate post-announcement public discourse.",
+      "Quantified a 60.2% negative sentiment ratio (348 records) versus 37.4% positive (216 records) and 2.4% neutral (14 records). Isolated high-frequency negative tokens ('naik', 'harga', 'rakyat', 'subsidi', 'pertamax') and mapped post-announcement reaction spikes.",
     tools: [
       "Python",
-      "NLP & Text Mining",
+      "Natural Language Processing (NLP)",
+      "Web Scraping",
       "YouTube Data API",
-      "Data Ingestion Pipeline",
-      "Machine Learning",
+      "Google Looker Studio",
       "Time-Series Telemetry",
     ],
     metrics: [
-      { label: "Public Ingestion", value: "578", desc: "News & discussion records" },
-      { label: "Negative Ratio", value: "60.2%", desc: "Economic anxiety benchmark" },
+      { label: "Public Ingestion", value: "578", desc: "News & comment records (May 4 to Jun 19)" },
+      { label: "Sentiment Split", value: "60.2% Neg", desc: "348 negative, 216 positive, 14 neutral" },
       { label: "Team Velocity", value: "3 Members", desc: "Cross-functional squad delivery" },
     ],
     slides: [
       {
         title: "Public Sentiment & Topic Telemetry",
         image: "/images/projects/dashboard-project-2.webp",
-        description: "End-to-end sentiment distribution (60.2% negative vs 37.4% positive), keyword frequency matrix, source breakdown, and time-series reaction curves.",
+        description: "End-to-end sentiment distribution (60.2% negative, 37.4% positive, 2.4% neutral), negative token frequency matrix, source breakdown, and May 4 to Jun 19 reaction curves.",
       },
     ],
     githubUrl: "https://github.com/Kifansa",
   },
   {
     id: "retail-dw-predictive",
-    title: "Enterprise Retail Data Warehouse & Predictive KPI Forecasting Monitor",
-    category: "Cloud Data Warehousing & Predictive Analytics",
+    title: "Retail Data Warehouse & Predictive KPI Forecasting Architecture",
+    category: "Cloud Data Warehouse",
     badge: "Cloud Data Warehouse",
     teamBadge: "Collaborative Team Project (3-Contributor Squad)",
     summary:
-      "Cloud-native data warehouse architecture integrating Star Schema modeling, K-Means customer segmentation, and time-series predictive sales forecasting for a multi-branch supermarket enterprise.",
+      "Cloud data warehouse reference architecture combining Star Schema modeling, K-Means segmentation (k = 3), and time-series sales forecasting. Powers a Google Looker Studio KPI monitor across three retail branches.",
     problem:
-      "Enterprise retail chains operating across multi-city branches face fragmented transactional data, preventing executives from monitoring profit target realization, forecasting monthly revenue velocity, and segmenting high-value customer clusters.",
+      "Multi-branch retail teams often work with fragmented transaction logs. Managers struggle to track profit targets, forecast monthly sales trends, and identify high-value customer segments.",
     architecture:
-      "Co-engineered a cloud transactional pipeline with a 3-person team: transformed 1,000 raw sales records into a Star Schema Data Warehouse in Cloud Storage → trained time-series regression for sales trend forecasting → implemented K-Means Clustering on customer rating vs total sales volume.",
+      "Co-built a 3-member cloud analytics reference pipeline transforming 1,000 multi-branch retail transactions into a Star Schema Data Warehouse. Ran K-Means customer clustering (k = 3) and actual-vs-predicted trend forecasting in Python, then connected outputs to Google Looker Studio.",
     impact:
-      "Delivered an executive decision cockpit tracking $15,380.05 gross income at 90.98% target achievement across Naypyitaw, Mandalay, and Yangon branches. Identified Food & Beverage as the highest gross profit driver ($56.1K) and balanced 34.7% cash vs 34.1% e-wallet cash-flow logistics.",
+      "Monitored $15,380.05 gross income at 90.98% target achievement and 6.97 average customer rating across Naypyitaw, Mandalay, and Yangon. Identified Food & Beverages as top revenue ($56,144.96) alongside balanced cash (34.7%), e-wallet (34.1%), and credit card (31.2%) shares.",
     tools: [
       "Cloud Data Warehouse",
       "Star Schema Modeling",
       "K-Means Clustering",
       "Predictive Forecasting",
       "Python",
-      "Executive Dashboard",
+      "Google Looker Studio",
     ],
     metrics: [
-      { label: "Target Realization", value: "90.98%", desc: "Gross income target achieved" },
-      { label: "Gross Profit", value: "$15.38K", desc: "Multi-branch income tracked" },
-      { label: "Customer Clusters", value: "K-Means", desc: "Rating vs sales volume segments" },
+      { label: "Target Realization", value: "90.98%", desc: "$15,380.05 gross income tracked" },
+      { label: "Customer Clusters", value: "k = 3", desc: "K-Means rating vs sales segments" },
+      { label: "Avg Rating", value: "6.97 / 10", desc: "Across 1,000 multi-branch orders" },
     ],
     slides: [
       {
         title: "Executive Monitor & Forecast Cockpit",
         image: "/images/projects/dashboard-project-3.webp",
-        description: "Executive performance snapshot, sales trend forecast (actual vs predicted), branch performance benchmarks, product line efficiency, and customer cluster scatter.",
+        description: "Executive performance snapshot, actual vs predicted sales trendline (Jan 1 to Apr 19), 3-branch benchmarks, product line revenue, and K-Means (k = 3) customer cluster scatter.",
       },
     ],
     githubUrl: "https://github.com/Kifansa",

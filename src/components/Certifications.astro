@@ -5,6 +5,9 @@ const allCount = certifications.length;
 const bnspCount = certifications.filter((c) => c.category === "bnsp").length;
 const googleCount = certifications.filter((c) => c.category === "google").length;
 const digitalentCount = certifications.filter((c) => c.category === "digitalent").length;
+const digitalentHours = certifications
+  .filter((c) => c.category === "digitalent")
+  .reduce((sum, c) => sum + (c.hours || 0), 0);
 ---
 
 <section id="certifications" class="py-16 sm:py-20 lg:py-28 relative">
@@ -12,14 +15,12 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
     <!-- Header Section -->
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8 sm:mb-10">
       <div class="reveal-left">
-        <p class="section-eyebrow">Professional Credentials</p>
         <h2 class="section-heading" style="color: var(--text);">
           Certifications &amp; Specializations
         </h2>
-        <div class="section-line"></div>
       </div>
       <p class="reveal-right max-w-md text-sm sm:text-base lg:text-right lg:pb-2" style="color: var(--text-muted);">
-        Verified professional credentials in Data Analytics, Engineering &amp; AI across national competency standards and global technology authorities.
+        {allCount} verified credentials across BNSP (Indonesia's national competency board), Google specializations, and {digitalentHours.toLocaleString("en-US")} Komdigi (Ministry of Communication and Digital Affairs) training hours.
       </p>
     </div>
 
@@ -43,7 +44,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
           aria-selected="true"
         >
           All Credentials
-          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold filter-count-badge">{allCount}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold filter-count-badge">{allCount}</span>
         </button>
         <button
           type="button"
@@ -53,7 +54,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
           aria-selected="false"
         >
           BNSP
-          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold filter-count-badge">{bnspCount}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold filter-count-badge">{bnspCount}</span>
         </button>
         <button
           type="button"
@@ -63,7 +64,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
           aria-selected="false"
         >
           Google
-          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold filter-count-badge">{googleCount}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold filter-count-badge">{googleCount}</span>
         </button>
         <button
           type="button"
@@ -73,7 +74,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
           aria-selected="false"
         >
           Komdigi Digitalent
-          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold filter-count-badge">{digitalentCount}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold filter-count-badge">{digitalentCount}</span>
         </button>
       </div>
 
@@ -124,18 +125,18 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
             data-title={cert.name}
             data-issuer={cert.issuer}
             data-image={cert.image}
-            data-date={cert.date}
-            data-credential-id={cert.credentialId || ""}
+            data-date={cert.validUntil ? `${cert.date} (Valid until ${cert.validUntil})` : cert.date}
+            data-credential-id={cert.registrationNumber ? `${cert.credentialId} · Reg: ${cert.registrationNumber}` : (cert.credentialId || "")}
+            data-raw-credential-id={cert.credentialId || ""}
             data-verify-url={cert.verifyUrl}
           >
             <div
-              class="card rounded-3xl group overflow-hidden p-0 flex flex-col justify-between h-full transition-all duration-300 hover:scale-[1.015] shadow-xs"
-              style="border-color: color-mix(in srgb, var(--border) 60%, transparent);"
+              class="card rounded-3xl group overflow-hidden p-0 flex flex-col justify-between h-full transition-all duration-300 shadow-xs"
             >
               <div>
-                <!-- Certificate Preview Thumbnail with Click-to-Inspect -->
+                <!-- Certificate Preview Thumbnail with Click-to-Inspect (Unobstructed) -->
                 <div
-                  class="cert-inspect-trigger relative overflow-hidden aspect-[16/10] bg-slate-950/40 cursor-pointer"
+                  class={`cert-inspect-trigger relative overflow-hidden aspect-[16/10] cursor-pointer ${cert.fit === "contain" ? "bg-zinc-100 dark:bg-zinc-900/90" : "bg-slate-950/40"}`}
                   role="button"
                   tabindex="0"
                   aria-label={`Inspect ${cert.name} certificate in full resolution`}
@@ -143,40 +144,14 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
                   <img
                     src={cert.image}
                     alt={`${cert.name} certificate`}
-                    class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    class={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${cert.fit === "contain" ? "object-contain p-1.5" : "object-cover object-top"}`}
                     loading="lazy"
                   />
 
                   <!-- Hover Inspection Overlay -->
-                  <div class="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 text-white text-xs font-bold backdrop-blur-[2px]">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                  <div class="absolute inset-0 bg-slate-950/45 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-1.5 text-white text-xs font-bold backdrop-blur-[2px]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                     <span>Click to Inspect</span>
-                  </div>
-
-                  <!-- Badge Overlays -->
-                  <div class="absolute top-3.5 right-3.5 flex flex-col items-end gap-1.5 pointer-events-none">
-                    {cert.courses && (
-                      <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border border-slate-700/80 bg-slate-950/90 text-white shadow-sm">
-                        {cert.courses} Specialized Courses
-                      </span>
-                    )}
-                    {cert.hours && (
-                      <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border border-slate-700/80 bg-slate-950/90 text-white shadow-sm">
-                        {cert.hours} Hours Training
-                      </span>
-                    )}
-                    {cert.credentialId && !cert.hours && (
-                      <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full border border-slate-700/80 bg-slate-950/90 text-white shadow-sm">
-                        BNSP Certified
-                      </span>
-                    )}
-                  </div>
-
-                  <!-- Track Badge (Bottom Left) -->
-                  <div class="absolute bottom-2.5 left-2.5 pointer-events-none">
-                    <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-slate-950/85 text-white border border-slate-700/60 shadow-xs">
-                      {cert.track}
-                    </span>
                   </div>
                 </div>
 
@@ -191,7 +166,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
                     {cert.name}
                   </h3>
                   <p class="text-xs sm:text-sm font-medium" style="color: var(--text-muted);">
-                    Completed: {cert.date}
+                    Completed: {cert.date}{cert.validUntil ? ` · Valid until ${cert.validUntil}` : ""}
                   </p>
                 </div>
               </div>
@@ -209,9 +184,14 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
                 </a>
 
                 {cert.credentialId && (
-                  <p class="text-[10px] font-mono truncate text-center pt-0.5" style="color: var(--text-muted);" title={`Credential ID: ${cert.credentialId}`}>
-                    ID: {cert.credentialId}
-                  </p>
+                  <div
+                    class="text-[10px] font-mono text-center pt-0.5 space-y-0.5 leading-snug"
+                    style="color: var(--text-muted);"
+                    title={cert.registrationNumber ? `Credential ID: ${cert.credentialId} | No. Reg: ${cert.registrationNumber}` : `Credential ID: ${cert.credentialId}`}
+                  >
+                    <p>ID: {cert.credentialId}</p>
+                    {cert.registrationNumber && <p>Reg: {cert.registrationNumber}</p>}
+                  </div>
                 )}
               </div>
             </div>
@@ -227,11 +207,11 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
     role="dialog"
     aria-modal="true"
     aria-labelledby="cert-lightbox-title"
-    class="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6 transition-opacity duration-300"
+    class="modal-backdrop fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6"
   >
     <div
-      class="relative max-w-5xl w-full rounded-3xl border overflow-hidden flex flex-col max-h-[94vh] shadow-2xl animate-in fade-in zoom-in-95 duration-200"
-      style="background: var(--bg-card); border-color: var(--border);"
+      class="modal-panel relative max-w-5xl w-full rounded-3xl border overflow-hidden flex flex-col max-h-[94vh] shadow-2xl"
+      style="background: var(--bg-modal); border-color: var(--border);"
     >
       <!-- Lightbox Header -->
       <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b shrink-0" style="border-color: var(--border);">
@@ -258,7 +238,8 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
           <button
             id="cert-lightbox-close-btn"
             type="button"
-            class="p-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 dark:text-red-400 hover:bg-red-500/20 hover:border-red-500/50 transition-colors cursor-pointer shadow-sm hover:scale-105"
+            class="w-10 h-10 flex items-center justify-center rounded-xl border transition-colors cursor-pointer shadow-sm hover:bg-[var(--bg-surface-hover)] hover:border-[var(--text)]"
+            style="background: var(--bg-surface); border-color: var(--border); color: var(--text);"
             aria-label="Close certificate inspection"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -278,7 +259,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
       </div>
 
       <!-- Footer Info Bar -->
-      <div class="px-5 py-3 border-t text-xs flex flex-wrap items-center justify-between gap-2 shrink-0" style="background: var(--bg-surface); border-color: var(--border); color: var(--text-muted);">
+      <div class="px-5 py-3 border-t text-xs flex flex-wrap items-center justify-between gap-2 shrink-0" style="background: var(--bg-modal-surface); border-color: var(--border); color: var(--text-muted);">
         <span id="cert-lightbox-credential-id" class="font-mono text-[11px] truncate"></span>
         <span id="cert-lightbox-date" class="font-medium text-[11px]"></span>
       </div>
@@ -325,8 +306,12 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    outline: none !important;
-    padding: 0.25rem 0.4rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
     font-size: 0.875rem;
     font-weight: 500;
     transition: all 0.2s ease;
@@ -343,7 +328,7 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
 
   .cert-page-btn.active {
     color: var(--text) !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     font-size: 0.9375rem !important;
     background: transparent !important;
     border: none !important;
@@ -536,22 +521,48 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
       }
 
       if (modal) {
+        if (modal.dataset.closeTimer) {
+          clearTimeout(parseInt(modal.dataset.closeTimer, 10));
+          delete modal.dataset.closeTimer;
+        }
         modal.classList.remove("hidden");
         modal.classList.add("flex");
         lockScroll();
-        closeBtn?.focus();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          modal.setAttribute("data-open", "true");
+          closeBtn?.focus();
+        } else {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              modal.setAttribute("data-open", "true");
+              closeBtn?.focus();
+            });
+          });
+        }
       }
     }
 
     function closeCertLightbox() {
       if (!modal) return;
-      modal.classList.remove("flex");
-      modal.classList.add("hidden");
-      unlockScroll();
-
-      if (lastActiveTrigger && typeof lastActiveTrigger.focus === "function") {
-        lastActiveTrigger.focus();
+      if (modal.dataset.closeTimer) {
+        clearTimeout(parseInt(modal.dataset.closeTimer, 10));
+        delete modal.dataset.closeTimer;
       }
+      modal.removeAttribute("data-open");
+      const finish = () => {
+        modal.classList.remove("flex");
+        modal.classList.add("hidden");
+        delete modal.dataset.closeTimer;
+        unlockScroll();
+        if (lastActiveTrigger && typeof lastActiveTrigger.focus === "function") {
+          lastActiveTrigger.focus();
+        }
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finish();
+        return;
+      }
+      modal.dataset.closeTimer = setTimeout(finish, 170).toString();
     }
 
     // Attach click and keyboard listeners to image triggers
@@ -575,8 +586,23 @@ const digitalentCount = certifications.filter((c) => c.category === "digitalent"
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+      if (!modal || modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") {
         closeCertLightbox();
+      } else if (e.key === "Tab") {
+        const focusable = Array.from(
+          modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
   })();

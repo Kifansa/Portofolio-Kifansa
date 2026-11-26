@@ -7,11 +7,9 @@
     <!-- Header Section -->
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-10 sm:mb-14">
       <div class="reveal-left">
-        <p class="section-eyebrow">Academic Background</p>
         <h2 class="section-heading" style="color: var(--text);">
           Education
         </h2>
-        <div class="section-line"></div>
       </div>
       <p class="reveal-right max-w-md text-sm sm:text-base lg:text-right lg:pb-2 leading-relaxed" style="color: var(--text-muted);">
         Formal academic background, relevant analytical coursework, and cumulative performance.
@@ -20,9 +18,9 @@
 
     <!-- Main Education: Borderless Clean Presentation -->
     <div class="reveal reveal-delay-2 transition-all duration-300 relative">
-      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <!-- Left: Logo & Core Degree Information -->
-        <div class="lg:col-span-8 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-7">
+      <div class="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
+        <!-- Left: University Logo & Major Info -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6">
           <!-- University Logo Container with Clean Border -->
           <div class="shrink-0 w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-white p-3 flex items-center justify-center border shadow-xs transition-transform duration-300 hover:scale-105" style="border-color: var(--border);">
             <img
@@ -37,7 +35,13 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-medium px-3 py-1 rounded-full border" style="color: var(--text-muted); border-color: var(--border); background: var(--bg-surface);">
-                Sep 2023 – Present
+                Sep 2023 - Jan 2027
+              </span>
+              <span class="text-xs font-medium px-3 py-1 rounded-full border" style="color: var(--text); border-color: var(--border); background: var(--bg-surface);">
+                Completing Degree Dec 2026
+              </span>
+              <span class="text-xs font-bold px-3 py-1 rounded-full border font-heading" style="color: var(--btn-primary-text); background: var(--btn-primary-bg); border-color: var(--border);">
+                GPA: 3.86 / 4.00
               </span>
             </div>
 
@@ -55,25 +59,54 @@
           </div>
         </div>
 
-        <!-- Right: GPA Highlight Metric (Centered with Gray Gradient & Line Accent) -->
-        <div class="lg:col-span-4 flex flex-col justify-center">
-          <div
-            class="kpi-card text-center p-5 sm:p-7 rounded-2xl flex flex-col items-center justify-center group"
-            style="background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%);"
-          >
-            <div class="relative z-10">
-              <span class="text-xs font-bold uppercase tracking-wider block mb-1.5" style="color: var(--text-muted);">
-                Cumulative GPA
-              </span>
-              <div class="flex items-baseline justify-center gap-1.5">
-                <span class="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading" style="color: var(--text);" data-count-to="3.86" data-decimals="2">
-                  3.86
-                </span>
-                <span class="text-sm sm:text-base font-bold" style="color: var(--text-muted);">
-                  / 4.00
-                </span>
-              </div>
-            </div>
+        <!-- Right: 2x2 Academic Snapshot (With Background & Border) -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
+            <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
+              ±240 Students
+            </span>
+            <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
+              Mentored Across 3 Lab Courses
+            </span>
+            <span class="block text-[11px] mt-0.5 leading-snug" style="color: var(--text-muted);">
+              Data Mining, SAP SCM 500, Java OOP
+            </span>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
+            <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
+              3 Courses
+            </span>
+            <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
+              Teaching Assistantship
+            </span>
+            <span class="block text-[11px] mt-0.5 leading-snug" style="color: var(--text-muted);">
+              Python, ERP &amp; Java practicums
+            </span>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
+            <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
+              2 Journals
+            </span>
+            <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
+              Peer-Reviewed Papers
+            </span>
+            <span class="block text-[11px] mt-0.5 leading-snug" style="color: var(--text-muted);">
+              JSI &amp; JPMI published
+            </span>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
+            <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
+              13 Core Subjects
+            </span>
+            <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
+              Relevant Coursework
+            </span>
+            <span class="block text-[11px] mt-0.5 leading-snug" style="color: var(--text-muted);">
+              Data, AI, BI &amp; ERP track
+            </span>
           </div>
         </div>
       </div>
@@ -92,14 +125,19 @@
           <div class="flex flex-wrap gap-2">
             {
               [
-                "Data Analytics",
                 "Data Mining",
-                "Machine Learning",
+                "Artificial Intelligence & Applications",
+                "Data Warehousing & Business Intelligence",
+                "Enterprise Data Management",
                 "Database Systems & SQL",
-                "Business Intelligence",
-                "Enterprise Systems & ERP",
-                "Statistics & Probability",
-                "Object-Oriented Programming"
+                "Probability & Industrial Statistics",
+                "Object-Oriented Programming",
+                "Web Application Development",
+                "Cloud Computing",
+                "Information Systems Security",
+                "IT Governance & Management",
+                "Business Process Engineering",
+                "Supply Chain Management (SAP ERP)"
               ].map((item) => (
                 <span
                   class="px-3 py-1.5 text-xs font-medium rounded-full border"
@@ -121,11 +159,11 @@
           <ul class="space-y-2.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);">
             <li class="flex items-start gap-2.5">
               <span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full" style="background: var(--text);"></span>
-              <span>Teaching Assistant for <strong style="color: var(--text);">Data Mining</strong> and <strong style="color: var(--text);">Object-Oriented Programming (OOP)</strong> lab sessions.</span>
+              <span>Teaching Assistant for <strong style="color: var(--text);">Data Mining</strong> (±40 students), <strong style="color: var(--text);">Supply Chain Management / SAP SCM 500</strong> (±160 students), and <strong style="color: var(--text);">Object-Oriented Programming in Java</strong> (±40 students).</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full" style="background: var(--text);"></span>
-              <span>Contributed to community research on digital transformation and IT literacy for local enterprise initiatives.</span>
+              <span>Research Assistant and co-author of <strong style="color: var(--text);">2 peer-reviewed national journal publications</strong> on MSME KPI transformation and government business process improvement.</span>
             </li>
           </ul>
         </div>
