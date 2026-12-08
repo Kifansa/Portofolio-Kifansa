@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 
 function SunIcon() {
   return (
@@ -132,15 +131,9 @@ export default function ThemeToggle() {
       }}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      <motion.div
-        key={isDark ? "moon" : "sun"}
-        initial={{ rotate: -80, opacity: 0, scale: 0.55 }}
-        animate={{ rotate: 0, opacity: 1, scale: 1 }}
-        exit={{ rotate: 80, opacity: 0, scale: 0.55 }}
-        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      >
+      <span key={isDark ? "moon" : "sun"} className="theme-icon-spin inline-flex items-center justify-center">
         {isDark ? <MoonIcon /> : <SunIcon />}
-      </motion.div>
+      </span>
     </button>
   );
 }

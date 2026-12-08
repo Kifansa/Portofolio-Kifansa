@@ -240,6 +240,11 @@ const schemaJson = {
 
               if (isNaN(targetVal)) return;
 
+              if (el._countRafId) {
+                cancelAnimationFrame(el._countRafId);
+                el._countRafId = null;
+              }
+
               function tick(now) {
                 const elapsed = now - start;
                 const progress = Math.min(elapsed / duration, 1);
@@ -249,13 +254,14 @@ const schemaJson = {
                 el.textContent = prefix + current.toFixed(decimals) + suffix;
 
                 if (progress < 1) {
-                  requestAnimationFrame(tick);
+                  el._countRafId = requestAnimationFrame(tick);
                 } else {
                   el.textContent = prefix + targetVal.toFixed(decimals) + suffix;
+                  el._countRafId = null;
                 }
               }
 
-              requestAnimationFrame(tick);
+              el._countRafId = requestAnimationFrame(tick);
             }
           });
         }, { threshold: 0.15 });
@@ -266,7 +272,8 @@ const schemaJson = {
           });
         }
 
-        // Typewriter Animation for Section Headings with Blinking Caret
+        // Typewriter Animation for Section Headings with Height-Lock & Blinking Caret
+        // (Cleanly re-triggers whenever scrolled out and back into view)
         const typewriterObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
@@ -274,21 +281,14 @@ const schemaJson = {
               const fullText = el.getAttribute("data-typewriter-text");
               if (!fullText) return;
 
+              const textSpan = el.querySelector(".typewriter-text");
+              if (!textSpan) return;
+
               if (entry.isIntersecting) {
                 if (el.dataset.isTyping === "true") return;
 
                 el.dataset.isTyping = "true";
-                el.innerHTML = "";
-
-                const textSpan = document.createElement("span");
-                textSpan.className = "typewriter-text";
-
-                const cursorSpan = document.createElement("span");
-                cursorSpan.className = "typewriter-cursor";
-                cursorSpan.setAttribute("aria-hidden", "true");
-
-                el.appendChild(textSpan);
-                el.appendChild(cursorSpan);
+                textSpan.textContent = "";
 
                 let charIndex = 0;
                 const typingSpeed = fullText.length > 50 ? 22 : 36;
@@ -306,10 +306,11 @@ const schemaJson = {
 
                 el.typewriterTimer = setTimeout(typeChar, 80);
               } else {
-                // When scrolled out of view, clear any active timer and reset
+                // When scrolled out of view, clear active timer & reset text while keeping height-lock intact
                 if (el.typewriterTimer) clearTimeout(el.typewriterTimer);
                 el.dataset.isTyping = "false";
                 el.dataset.isTyped = "false";
+                textSpan.textContent = "";
               }
             });
           },
@@ -322,15 +323,68 @@ const schemaJson = {
               const cleanText = el.textContent.trim().replace(/\s+/g, " ");
               el.setAttribute("data-typewriter-text", cleanText);
               el.setAttribute("aria-label", cleanText);
+
+              // Preserve natural height via invisible ghost text so lines never jump
+              el.textContent = "";
+              const lockSpan = document.createElement("span");
+              lockSpan.className = "typewriter-lock";
+              lockSpan.style.paddingRight = "4px";
+
+              const ghostSpan = document.createElement("span");
+              ghostSpan.className = "typewriter-ghost";
+              ghostSpan.setAttribute("aria-hidden", "true");
+              ghostSpan.textContent = cleanText;
+
+              const ghostCursor = document.createElement("span");
+              ghostCursor.className = "typewriter-cursor";
+              ghostCursor.setAttribute("aria-hidden", "true");
+              ghostSpan.appendChild(ghostCursor);
+
+              const liveSpan = document.createElement("span");
+              liveSpan.className = "typewriter-live";
+
+              const textSpan = document.createElement("span");
+              textSpan.className = "typewriter-text";
+              textSpan.textContent = cleanText;
+
+              const cursorSpan = document.createElement("span");
+              cursorSpan.className = "typewriter-cursor";
+              cursorSpan.setAttribute("aria-hidden", "true");
+
+              liveSpan.appendChild(textSpan);
+              liveSpan.appendChild(cursorSpan);
+              lockSpan.appendChild(ghostSpan);
+              lockSpan.appendChild(liveSpan);
+              el.appendChild(lockSpan);
             }
             typewriterObserver.observe(el);
           });
+        }
+
+        // Desktop Monochrome Glass Glint Tracker on .card
+        function initCardGlint() {
+          if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+          if (document.documentElement.dataset.cardGlintBound) return;
+          document.documentElement.dataset.cardGlintBound = "true";
+
+          document.addEventListener(
+            "pointermove",
+            (e) => {
+              const card = e.target && e.target.closest ? e.target.closest(".card") : null;
+              if (!card) return;
+              const rect = card.getBoundingClientRect();
+              card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+              card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+            },
+            { passive: true }
+          );
         }
 
         function initObservers() {
           observeElements();
           observeCounters();
           observeTypewriters();
+          initCardGlint();
         }
 
         if (document.readyState === "loading") {

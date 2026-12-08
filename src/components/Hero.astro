@@ -74,17 +74,23 @@ import DataAnalystBackground from "./DataAnalystBackground.astro";
         </div>
       </div>
 
-      <!-- Right: Professional Photo Display (Transparent Cutout) -->
+      <!-- Right: Professional Photo Display (Transparent Cutout with Soft Floor Anchor) -->
       <div class="lg:col-span-5 flex justify-center lg:justify-end reveal-scale reveal-delay-3">
-        <div class="relative group max-w-[320px] sm:max-w-[360px] w-full flex flex-col items-center">
-          <div class="relative w-full flex justify-center transition-transform duration-300 group-hover:scale-[1.02]">
+        <div class="hero-parallax-photo relative max-w-[320px] sm:max-w-[360px] w-full flex flex-col items-center">
+          <div class="relative w-full flex justify-center">
             <img
               src="/images/profile.webp"
               alt="Kifansa Naufal Fadhlurrohman - Data Analyst & AI/ML Engineer"
               class="w-full max-w-[300px] sm:max-w-[340px] h-auto object-contain filter drop-shadow-xl"
+              style="-webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%); mask-image: linear-gradient(to bottom, black 85%, transparent 100%);"
               loading="eager"
             />
           </div>
+          <div
+            class="w-3/4 h-4 -mt-3 rounded-full blur-md opacity-20 dark:opacity-35 pointer-events-none"
+            style="background: var(--text);"
+            aria-hidden="true"
+          ></div>
         </div>
       </div>
     </div>

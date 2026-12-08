@@ -72,16 +72,25 @@ const contactLinks = [
                     <p class="text-xs sm:text-sm truncate font-medium" style="color: var(--text-muted);">{link.value}</p>
                   </div>
                 </a>
-                <button
-                  type="button"
-                  class="copy-btn shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border transition-all duration-200 touch-manipulation cursor-pointer"
-                  style="color: var(--text-muted); background: var(--bg-card); border-color: var(--border);"
-                  data-copy={link.value}
-                  aria-label={`Copy ${link.value}`}
-                >
-                  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                  <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                </button>
+                <div class="relative shrink-0">
+                  <button
+                    type="button"
+                    class="copy-btn shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border transition-all duration-200 touch-manipulation cursor-pointer"
+                    style="color: var(--text-muted); background: var(--bg-card); border-color: var(--border);"
+                    data-copy={link.value}
+                    aria-label={`Copy ${link.value}`}
+                  >
+                    <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <svg class="check-icon hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  </button>
+                  <span
+                    class="copy-tooltip pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold border shadow-sm opacity-0 translate-y-1 transition-all duration-150 whitespace-nowrap z-20"
+                    style="background: var(--bg-modal); border-color: var(--border); color: var(--text);"
+                    aria-hidden="true"
+                  >
+                    Copied
+                  </span>
+                </div>
               </div>
             ) : (
               <a
@@ -122,35 +131,53 @@ const contactLinks = [
       </div>
     </div>
   </div>
+  <span id="email-copy-status" class="sr-only" aria-live="polite"></span>
 </section>
 
 <script is:inline>
-  // Copy to clipboard functionality
-  document.querySelectorAll(".copy-btn").forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const text = btn.getAttribute("data-copy");
-      if (!text) return;
+  // Copy to clipboard functionality with visual tooltip & aria-live announcement
+  (function () {
+    const statusRegion = document.getElementById("email-copy-status");
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      let timer = null;
+      btn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const text = btn.getAttribute("data-copy");
+        if (!text) return;
 
-      try {
-        await navigator.clipboard.writeText(text);
-        const copyIcon = btn.querySelector(".copy-icon");
-        const checkIcon = btn.querySelector(".check-icon");
-        copyIcon.classList.add("hidden");
-        checkIcon.classList.remove("hidden");
-        btn.style.color = "var(--accent)";
-        btn.style.borderColor = "var(--accent)";
+        try {
+          await navigator.clipboard.writeText(text);
+          const copyIcon = btn.querySelector(".copy-icon");
+          const checkIcon = btn.querySelector(".check-icon");
+          const tooltip = btn.parentElement?.querySelector(".copy-tooltip");
+          copyIcon?.classList.add("hidden");
+          checkIcon?.classList.remove("hidden");
+          btn.style.color = "var(--accent)";
+          btn.style.borderColor = "var(--accent)";
+          if (tooltip) {
+            tooltip.classList.remove("opacity-0", "translate-y-1");
+            tooltip.classList.add("opacity-100", "translate-y-0");
+          }
+          if (statusRegion) {
+            statusRegion.textContent = `Copied ${text} to clipboard`;
+          }
 
-        setTimeout(() => {
-          copyIcon.classList.remove("hidden");
-          checkIcon.classList.add("hidden");
-          btn.style.color = "var(--text-muted)";
-          btn.style.borderColor = "var(--border)";
-        }, 2000);
-      } catch (err) {
-        window.location.href = "mailto:" + text;
-      }
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            copyIcon?.classList.remove("hidden");
+            checkIcon?.classList.add("hidden");
+            btn.style.color = "var(--text-muted)";
+            btn.style.borderColor = "var(--border)";
+            if (tooltip) {
+              tooltip.classList.add("opacity-0", "translate-y-1");
+              tooltip.classList.remove("opacity-100", "translate-y-0");
+            }
+          }, 1800);
+        } catch (err) {
+          window.location.href = "mailto:" + text;
+        }
+      });
     });
-  });
+  })();
 </script>

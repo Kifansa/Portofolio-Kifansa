@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 function SendIcon() {
   return (
@@ -247,7 +246,12 @@ export default function ContactForm() {
           <label htmlFor="message" className="block text-sm font-semibold text-left" style={{ color: "var(--text-muted)" }}>
             Message <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
           </label>
-          <span className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+          <span
+            className={`text-[11px] font-medium tabular-nums transition-colors duration-200 ${
+              formData.message.length > 1800 ? "text-amber-700 dark:text-amber-400 font-semibold" : ""
+            }`}
+            style={formData.message.length > 1800 ? undefined : { color: "var(--text-muted)" }}
+          >
             {formData.message.length}/2000
           </span>
         </div>
@@ -274,42 +278,32 @@ export default function ContactForm() {
         )}
       </div>
 
-      <AnimatePresence mode="wait">
-        {status === "success" ? (
-          <motion.div
-            key="success"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            role="status"
-            className="flex items-center justify-center sm:justify-start gap-2 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold text-center sm:text-left p-3 rounded-xl bg-emerald-500/10 border border-emerald-600/30 dark:border-emerald-500/25"
+      {status === "success" ? (
+        <div
+          role="status"
+          className="form-alert-in flex items-center justify-center sm:justify-start gap-2 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold text-center sm:text-left p-3 rounded-xl bg-emerald-500/10 border border-emerald-600/30 dark:border-emerald-500/25"
+        >
+          <CheckIcon />
+          Message sent successfully! I will reply to you promptly.
+        </div>
+      ) : status === "error" ? (
+        <div
+          role="alert"
+          className="form-alert-in flex flex-col gap-1 text-red-700 dark:text-red-400 text-xs sm:text-sm font-medium text-center sm:text-left p-3 rounded-xl bg-red-500/10 border border-red-600/30 dark:border-red-500/25"
+        >
+          <div className="flex items-center justify-center sm:justify-start gap-2">
+            <AlertIcon />
+            <span>{errorMessage || "Message could not be sent. Please email kifansanf@gmail.com directly."}</span>
+          </div>
+          <a
+            href="mailto:kifansanf@gmail.com?subject=Inquiry%20from%20Portfolio"
+            className="text-[11px] underline font-semibold self-center sm:self-start mt-0.5 transition-opacity hover:opacity-80"
+            style={{ color: "var(--text)" }}
           >
-            <CheckIcon />
-            Message sent successfully! I will reply to you promptly.
-          </motion.div>
-        ) : status === "error" ? (
-          <motion.div
-            key="error"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            role="alert"
-            className="flex flex-col gap-1 text-red-700 dark:text-red-400 text-xs sm:text-sm font-medium text-center sm:text-left p-3 rounded-xl bg-red-500/10 border border-red-600/30 dark:border-red-500/25"
-          >
-            <div className="flex items-center justify-center sm:justify-start gap-2">
-              <AlertIcon />
-              <span>{errorMessage || "Message could not be sent. Please email kifansanf@gmail.com directly."}</span>
-            </div>
-            <a
-              href="mailto:kifansanf@gmail.com?subject=Inquiry%20from%20Portfolio"
-              className="text-[11px] underline font-semibold self-center sm:self-start mt-0.5 transition-opacity hover:opacity-80"
-              style={{ color: "var(--text)" }}
-            >
-              Email kifansanf@gmail.com
-            </a>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            Email kifansanf@gmail.com
+          </a>
+        </div>
+      ) : null}
 
       <button
         type="submit"

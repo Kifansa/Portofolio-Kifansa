@@ -1,8 +1,13 @@
 ---
 // DataAnalystBackground.astro - Executive Analytical Coordinate Plane & Telemetry Grid
+// Optimized: Cached offscreen static grid, cached container rect, visibility/reduced-motion guards
 ---
 
-<div id="data-analyst-bg-container" class="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
+<div
+  id="data-analyst-bg-container"
+  class="hero-parallax-canvas absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
+  style="-webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%); mask-image: linear-gradient(to bottom, black 78%, transparent 100%);"
+>
   <canvas id="analytical-canvas" class="w-full h-full block opacity-90 dark:opacity-85 transition-opacity duration-500"></canvas>
 </div>
 
@@ -15,140 +20,129 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const offscreen = document.createElement("canvas");
+    const offCtx = offscreen.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let cachedRect = null;
     let animationFrameId = null;
     let isVisible = true;
-
-    // Mouse coordinates (relative to container)
     let mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000, active: false };
 
+    const gridStep = 72;
+    const crossSize = 3.5;
+    const mouseRadius = 180;
+
+    function updateRect() {
+      cachedRect = container.getBoundingClientRect();
+    }
+
+    function buildStaticGrid() {
+      if (!offCtx || width === 0 || height === 0) return;
+      offscreen.width = Math.floor(width * dpr);
+      offscreen.height = Math.floor(height * dpr);
+      offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      offCtx.clearRect(0, 0, width, height);
+
+      const isDark = document.documentElement.classList.contains("dark");
+      const gridLineColor = isDark ? "rgba(255, 255, 255, 0.065)" : "rgba(0, 0, 0, 0.055)";
+      const crosshairColor = isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.15)";
+
+      offCtx.beginPath();
+      offCtx.strokeStyle = gridLineColor;
+      offCtx.lineWidth = 1;
+      for (let x = 0; x <= width; x += gridStep) {
+        offCtx.moveTo(x, 0);
+        offCtx.lineTo(x, height);
+      }
+      for (let y = 0; y <= height; y += gridStep) {
+        offCtx.moveTo(0, y);
+        offCtx.lineTo(width, y);
+      }
+      offCtx.stroke();
+
+      offCtx.beginPath();
+      offCtx.strokeStyle = crosshairColor;
+      offCtx.lineWidth = 1;
+      for (let x = 0; x <= width; x += gridStep) {
+        for (let y = 0; y <= height; y += gridStep) {
+          if ((x / gridStep + y / gridStep) % 2 === 0) {
+            offCtx.moveTo(x - crossSize, y);
+            offCtx.lineTo(x + crossSize, y);
+            offCtx.moveTo(x, y - crossSize);
+            offCtx.lineTo(x, y + crossSize);
+          }
+        }
+      }
+      offCtx.stroke();
+    }
+
     function resize() {
-      const rect = container.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
+      updateRect();
+      width = cachedRect.width;
+      height = cachedRect.height;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStaticGrid();
       draw();
     }
-
-    function onMouseMove(e) {
-      const rect = container.getBoundingClientRect();
-      mouse.targetX = e.clientX - rect.left;
-      mouse.targetY = e.clientY - rect.top;
-      mouse.active = true;
-    }
-
-    function onMouseLeave() {
-      mouse.active = false;
-      mouse.targetX = -1000;
-      mouse.targetY = -1000;
-    }
-
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
-    document.addEventListener("mouseleave", onMouseLeave, { passive: true });
-
-    const resizeObserver = new ResizeObserver(() => {
-      resize();
-    });
-    resizeObserver.observe(container);
-
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible && !animationFrameId) {
-        loop();
-      }
-    });
-    intersectionObserver.observe(container);
 
     function draw() {
       if (!ctx || width === 0 || height === 0) return;
       ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(offscreen, 0, 0, width, height);
 
       const isDark = document.documentElement.classList.contains("dark");
-      const gridStep = 72; // Cartesian grid pitch
-      
-      const gridLineColor = isDark ? "rgba(255, 255, 255, 0.065)" : "rgba(0, 0, 0, 0.055)";
-      const crosshairColor = isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.15)";
-      const activeCrosshairColor = isDark ? "rgba(255, 255, 255, 0.75)" : "rgba(0, 0, 0, 0.75)";
-      const activeGlow = isDark ? "rgba(255, 255, 255, 0.045)" : "rgba(0, 0, 0, 0.035)";
 
-      // 1. Draw subtle Cartesian Grid Lines
-      ctx.beginPath();
-      ctx.strokeStyle = gridLineColor;
-      ctx.lineWidth = 1;
+      if (!reducedMotion) {
+        const scanPeriod = 9000;
+        const scanY = ((Date.now() % scanPeriod) / scanPeriod) * height;
+        const scanGrad = ctx.createLinearGradient(0, scanY - 40, 0, scanY + 40);
+        scanGrad.addColorStop(0, "transparent");
+        scanGrad.addColorStop(0.5, isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.045)");
+        scanGrad.addColorStop(1, "transparent");
 
-      for (let x = 0; x <= width; x += gridStep) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
+        ctx.fillStyle = scanGrad;
+        ctx.fillRect(0, scanY - 40, width, 80);
+
+        ctx.beginPath();
+        ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.13)";
+        ctx.lineWidth = 1.2;
+        ctx.moveTo(0, scanY);
+        ctx.lineTo(width, scanY);
+        ctx.stroke();
       }
-      for (let y = 0; y <= height; y += gridStep) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-      }
-      ctx.stroke();
 
-      // 2. Draw Crosshair Intersection Markers & Proximity Telemetry
-      const crossSize = 3.5;
-      const mouseRadius = 180;
-      const now = Date.now();
+      if (finePointer && mouse.active) {
+        const activeCrosshairColor = isDark ? "rgba(255, 255, 255, 0.75)" : "rgba(0, 0, 0, 0.75)";
+        const activeGlow = isDark ? "rgba(255, 255, 255, 0.045)" : "rgba(0, 0, 0, 0.035)";
+        const startX = Math.max(0, Math.floor((mouse.x - mouseRadius) / gridStep) * gridStep);
+        const endX = Math.min(width, mouse.x + mouseRadius);
+        const startY = Math.max(0, Math.floor((mouse.y - mouseRadius) / gridStep) * gridStep);
+        const endY = Math.min(height, mouse.y + mouseRadius);
 
-      // 3. Subtle Ambient Telemetry Scanline (Glides vertically down the grid every 9s)
-      const scanPeriod = 9000;
-      const scanProgress = (now % scanPeriod) / scanPeriod;
-      const scanY = scanProgress * height;
-      
-      const scanGrad = ctx.createLinearGradient(0, scanY - 40, 0, scanY + 40);
-      scanGrad.addColorStop(0, "transparent");
-      scanGrad.addColorStop(0.5, isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.045)");
-      scanGrad.addColorStop(1, "transparent");
-      
-      ctx.fillStyle = scanGrad;
-      ctx.fillRect(0, scanY - 40, width, 80);
+        for (let x = startX; x <= endX; x += gridStep) {
+          for (let y = startY; y <= endY; y += gridStep) {
+            const dist = Math.hypot(x - mouse.x, y - mouse.y);
+            if (dist < mouseRadius) {
+              const factor = 1 - dist / mouseRadius;
+              ctx.fillStyle = activeGlow;
+              ctx.fillRect(x - gridStep / 2, y - gridStep / 2, gridStep, gridStep);
 
-      ctx.beginPath();
-      ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.13)";
-      ctx.lineWidth = 1.2;
-      ctx.moveTo(0, scanY);
-      ctx.lineTo(width, scanY);
-      ctx.stroke();
-
-      for (let x = 0; x <= width; x += gridStep) {
-        for (let y = 0; y <= height; y += gridStep) {
-          const dx = x - mouse.x;
-          const dy = y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (mouse.active && dist < mouseRadius) {
-            const factor = 1 - dist / mouseRadius;
-            
-            // Subtle ambient cell highlight near cursor
-            ctx.fillStyle = activeGlow;
-            ctx.fillRect(x - gridStep / 2, y - gridStep / 2, gridStep, gridStep);
-
-            // Active crosshair
-            ctx.strokeStyle = activeCrosshairColor;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(x - crossSize - factor * 2, y);
-            ctx.lineTo(x + crossSize + factor * 2, y);
-            ctx.moveTo(x, y - crossSize - factor * 2);
-            ctx.lineTo(x, y + crossSize + factor * 2);
-            ctx.stroke();
-          } else {
-            // Passive resting crosshair (every 2nd intersection for visual breathing room)
-            if ((x / gridStep + y / gridStep) % 2 === 0) {
-              ctx.strokeStyle = crosshairColor;
-              ctx.lineWidth = 1;
+              ctx.strokeStyle = activeCrosshairColor;
+              ctx.lineWidth = 1.5;
               ctx.beginPath();
-              ctx.moveTo(x - crossSize, y);
-              ctx.lineTo(x + crossSize, y);
-              ctx.moveTo(x, y - crossSize);
-              ctx.lineTo(x, y + crossSize);
+              ctx.moveTo(x - crossSize - factor * 2, y);
+              ctx.lineTo(x + crossSize + factor * 2, y);
+              ctx.moveTo(x, y - crossSize - factor * 2);
+              ctx.lineTo(x, y + crossSize + factor * 2);
               ctx.stroke();
             }
           }
@@ -156,13 +150,19 @@
       }
     }
 
+    function stopLoop() {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    }
+
     function loop() {
-      if (!isVisible) {
+      if (reducedMotion || !isVisible || document.hidden) {
         animationFrameId = null;
         return;
       }
 
-      // Smooth mouse interpolation
       if (mouse.active) {
         mouse.x += (mouse.targetX - mouse.x) * 0.15;
         mouse.y += (mouse.targetY - mouse.y) * 0.15;
@@ -175,7 +175,55 @@
       animationFrameId = requestAnimationFrame(loop);
     }
 
+    if (finePointer) {
+      window.addEventListener(
+        "mousemove",
+        (e) => {
+          if (!cachedRect) updateRect();
+          mouse.targetX = e.clientX - cachedRect.left;
+          mouse.targetY = e.clientY - cachedRect.top;
+          mouse.active = true;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        "mouseleave",
+        () => {
+          mouse.active = false;
+          mouse.targetX = -1000;
+          mouse.targetY = -1000;
+        },
+        { passive: true }
+      );
+    }
+
+    window.addEventListener("scroll", updateRect, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (isVisible && !reducedMotion && !animationFrameId) {
+        loop();
+      }
+    });
+
+    const themeObserver = new MutationObserver(() => {
+      buildStaticGrid();
+      draw();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    new ResizeObserver(() => resize()).observe(container);
+    new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible && !reducedMotion && !document.hidden && !animationFrameId) {
+        loop();
+      } else if (!isVisible) {
+        stopLoop();
+      }
+    }).observe(container);
+
     resize();
-    loop();
+    if (!reducedMotion && !document.hidden) loop();
   })();
 </script>

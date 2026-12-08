@@ -96,11 +96,11 @@ const navLinks = [
     >
       <div class="p-3 space-y-1">
         {
-          navLinks.map((link) => (
+          navLinks.map((link, idx) => (
             <a
               href={link.href}
-              class="mobile-nav-link block px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors duration-200 touch-manipulation"
-              style="color: var(--text-muted);"
+              class="mobile-nav-link block px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 touch-manipulation"
+              style={`--nav-idx: ${idx}; color: var(--text-muted);`}
             >
               {link.label}
             </a>
@@ -129,6 +129,25 @@ const navLinks = [
   .nav-link.active {
     color: var(--text) !important;
   }
+
+  @media (max-width: 1023px) {
+    #navbar.nav-hidden-mobile {
+      transform: translateY(-120%);
+      pointer-events: none;
+    }
+
+    #mobile-menu .mobile-nav-link {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition-delay: 0ms;
+    }
+
+    #mobile-menu.is-open .mobile-nav-link {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: calc(var(--nav-idx, 0) * 28ms);
+    }
+  }
 </style>
 
 <script is:inline>
@@ -143,6 +162,7 @@ const navLinks = [
     function closeMenu() {
       if (!isOpen) return;
       isOpen = false;
+      mobileMenu.classList.remove("is-open");
       mobileMenu.style.maxHeight = "0";
       mobileMenu.style.opacity = "0";
       mobileMenu.inert = true;
@@ -151,17 +171,33 @@ const navLinks = [
       mobileBtn.setAttribute("aria-expanded", "false");
     }
 
-    // High-performance scroll effect with state-diff guard
+    // High-performance scroll effect with mobile auto-hide on scroll down
     let isScrolled = false;
+    let lastScrollY = window.scrollY;
     function checkScroll() {
-      const shouldScroll = window.scrollY > 50;
+      const y = window.scrollY;
+      const shouldScroll = y > 50;
       if (shouldScroll !== isScrolled) {
         isScrolled = shouldScroll;
         navbar.classList.toggle("scrolled", isScrolled);
       }
+
+      if (window.innerWidth < 1024 && !isOpen) {
+        if (y > 120 && y > lastScrollY + 6) {
+          navbar.classList.add("nav-hidden-mobile");
+        } else if (y <= 120 || y < lastScrollY - 4) {
+          navbar.classList.remove("nav-hidden-mobile");
+        }
+      } else {
+        navbar.classList.remove("nav-hidden-mobile");
+      }
+      lastScrollY = y;
     }
 
     window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1024) navbar.classList.remove("nav-hidden-mobile");
+    }, { passive: true });
     checkScroll();
 
     // Mobile menu toggle
@@ -170,7 +206,9 @@ const navLinks = [
       isOpen = !isOpen;
       mobileBtn.setAttribute("aria-expanded", isOpen.toString());
       if (isOpen) {
+        navbar.classList.remove("nav-hidden-mobile");
         mobileMenu.inert = false;
+        mobileMenu.classList.add("is-open");
         mobileMenu.style.maxHeight = mobileMenu.scrollHeight + "px";
         mobileMenu.style.opacity = "1";
         menuIcon.classList.add("hidden");

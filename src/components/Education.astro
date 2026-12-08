@@ -22,7 +22,7 @@
         <!-- Left: University Logo & Major Info -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6">
           <!-- University Logo Container with Clean Border -->
-          <div class="shrink-0 w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-white p-3 flex items-center justify-center border shadow-xs transition-transform duration-300 hover:scale-105" style="border-color: var(--border);">
+          <div class="shrink-0 w-22 h-22 sm:w-24 sm:h-24 rounded-2xl bg-white p-3 flex items-center justify-center border shadow-xs" style="border-color: var(--border);">
             <img
               src="/images/Telkom_university_surabaya.webp"
               alt="Telkom University Surabaya Logo"
@@ -59,11 +59,11 @@
           </div>
         </div>
 
-        <!-- Right: 2x2 Academic Snapshot (With Background & Border) -->
+        <!-- Right: 2x2 Academic Snapshot (With Background, Border & Count-Up) -->
         <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
             <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
-              ±240 Students
+              <span data-count-to="240" data-prefix="±" data-suffix=" Students">±240 Students</span>
             </span>
             <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
               Mentored Across 3 Lab Courses
@@ -75,7 +75,7 @@
 
           <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
             <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
-              3 Courses
+              <span data-count-to="3" data-suffix=" Courses">3 Courses</span>
             </span>
             <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
               Teaching Assistantship
@@ -87,7 +87,7 @@
 
           <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
             <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
-              2 Journals
+              <span data-count-to="2" data-suffix=" Journals">2 Journals</span>
             </span>
             <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
               Peer-Reviewed Papers
@@ -99,7 +99,7 @@
 
           <div class="p-3.5 sm:p-4 rounded-2xl border shadow-xs" style="background: var(--bg-card); border-color: var(--border);">
             <span class="block text-base sm:text-xl font-bold font-heading tabular-nums leading-tight" style="color: var(--accent);">
-              13 Core Subjects
+              <span data-count-to="13" data-suffix=" Core Subjects">13 Core Subjects</span>
             </span>
             <span class="block text-xs font-semibold mt-1 leading-tight" style="color: var(--text);">
               Relevant Coursework
@@ -116,35 +116,59 @@
 
       <!-- Additional Academic Focus & Highlights -->
       <div class="grid md:grid-cols-2 gap-8 sm:gap-12">
-        <!-- Focus Area -->
+        <!-- Focus Area (Grouped by Track) -->
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider mb-3.5 flex items-center gap-2" style="color: var(--text);">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             Focus &amp; Relevant Coursework
           </h4>
-          <div class="flex flex-wrap gap-2">
+          <div class="space-y-3">
             {
               [
-                "Data Mining",
-                "Artificial Intelligence & Applications",
-                "Data Warehousing & Business Intelligence",
-                "Enterprise Data Management",
-                "Database Systems & SQL",
-                "Probability & Industrial Statistics",
-                "Object-Oriented Programming",
-                "Web Application Development",
-                "Cloud Computing",
-                "Information Systems Security",
-                "IT Governance & Management",
-                "Business Process Engineering",
-                "Supply Chain Management (SAP ERP)"
-              ].map((item) => (
-                <span
-                  class="px-3 py-1.5 text-xs font-medium rounded-full border"
-                  style="color: var(--text); background: var(--bg-surface); border-color: var(--border);"
-                >
-                  {item}
-                </span>
+                {
+                  group: "Data & AI",
+                  items: [
+                    "Data Mining",
+                    "Artificial Intelligence & Applications",
+                    "Data Warehousing & Business Intelligence",
+                    "Enterprise Data Management",
+                    "Database Systems & SQL",
+                    "Probability & Industrial Statistics",
+                  ],
+                },
+                {
+                  group: "Systems & Engineering",
+                  items: [
+                    "Object-Oriented Programming",
+                    "Web Application Development",
+                    "Cloud Computing",
+                    "Information Systems Security",
+                  ],
+                },
+                {
+                  group: "Business & ERP",
+                  items: [
+                    "IT Governance & Management",
+                    "Business Process Engineering",
+                    "Supply Chain Management (SAP ERP)",
+                  ],
+                },
+              ].map((track) => (
+                <div>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">
+                    {track.group}
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">
+                    {track.items.map((item) => (
+                      <span
+                        class="px-2.5 py-1 text-xs font-medium rounded-lg border"
+                        style="color: var(--text); background: var(--bg-surface); border-color: var(--border-subtle);"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               ))
             }
           </div>

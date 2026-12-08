@@ -29,12 +29,26 @@ import { tools } from "../data/skills";
         <div
           class="tools-inner-card rounded-[calc(1.5rem-1.5px)] p-6 sm:p-8 lg:p-10 shadow-sm relative z-10"
         >
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6 lg:gap-7">
+          <div class="tools-grid reveal grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6 lg:gap-7">
           {
-            tools.map((tool) => (
+            tools.map((tool, idx) => (
               <div
-                class="group/tool rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center text-center transition-all duration-300 hover:bg-[var(--bg-surface-hover)] cursor-default"
+                tabindex="0"
+                class="group/tool tool-stagger-tile relative rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center text-center hover:bg-[var(--bg-surface-hover)] focus-visible:bg-[var(--bg-surface-hover)] cursor-default outline-none"
+                style={`--stagger-idx: ${idx};`}
+                aria-label={`${tool.name} — ${tool.usedIn}`}
               >
+                <span
+                  role="tooltip"
+                  class={`pointer-events-none absolute left-1/2 -translate-x-1/2 z-30 w-max max-w-[190px] rounded-lg px-2.5 py-1 text-[10px] font-medium leading-snug shadow-md border opacity-0 transition-all duration-150 group-hover/tool:opacity-100 group-focus-visible/tool:opacity-100 ${
+                    idx < 6
+                      ? "top-full mt-1.5 translate-y-1 group-hover/tool:translate-y-0 group-focus-visible/tool:translate-y-0"
+                      : "bottom-full mb-1.5 translate-y-1 group-hover/tool:translate-y-0 group-focus-visible/tool:translate-y-0"
+                  }`}
+                  style="background: var(--bg-modal); border-color: var(--border); color: var(--text);"
+                >
+                  {tool.usedIn}
+                </span>
                 <!-- Tool Icon -->
                 <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center mb-2.5 transition-transform duration-300 group-hover/tool:scale-110">
                   {/* 1. Python */}
@@ -177,7 +191,7 @@ import { tools } from "../data/skills";
                   {tool.icon === "sap" && (
                     <svg aria-hidden="true" class="w-10 h-10 sm:w-11 sm:h-11 shrink-0" viewBox="0 0 24 24">
                       <path fill="#0FAAFF" d="M2 6h20l-6.5 12H2V6z"/>
-                      <text x="4.3" y="14.6" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="800" letter-spacing="-0.2">SAP</text>
+                      <text x="4.3" y="14.6" fill="#FFFFFF" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="7.2" font-weight="800" letter-spacing="-0.2">SAP</text>
                     </svg>
                   )}
 
@@ -282,6 +296,10 @@ import { tools } from "../data/skills";
     }
   }
 
+  .tools-beam-rotator.is-paused {
+    animation-play-state: paused !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tools-beam-rotator {
       animation: none !important;
@@ -289,3 +307,23 @@ import { tools } from "../data/skills";
     }
   }
 </style>
+
+<script is:inline>
+  (function () {
+    const toolsSection = document.getElementById("tools");
+    const rotator = document.querySelector(".tools-beam-rotator");
+    if (!toolsSection || !rotator) return;
+
+    let inView = false;
+    function syncBeamState() {
+      rotator.classList.toggle("is-paused", !inView || document.hidden);
+    }
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncBeamState();
+    }, { threshold: 0.05 }).observe(toolsSection);
+
+    document.addEventListener("visibilitychange", syncBeamState);
+  })();
+</script>

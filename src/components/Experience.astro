@@ -68,22 +68,28 @@ const orgCount = experiences.filter((e) => e.type === "organization").length;
     </div>
 
     <!-- Timeline Container -->
-    <div class="relative">
-      <!-- Timeline line -->
+    <div id="exp-timeline-container" class="relative">
+      <!-- Timeline track & scroll-drawn progress fill -->
       <div
         class="absolute left-3 sm:left-8 top-0 bottom-0 w-0.5 rounded-full"
         style="background: var(--border);"
       ></div>
+      <div
+        id="exp-timeline-fill"
+        class="absolute left-3 sm:left-8 top-0 bottom-0 w-0.5 rounded-full origin-top pointer-events-none"
+        style="background: var(--text); transform: scaleY(0);"
+        aria-hidden="true"
+      ></div>
 
-      <div class="space-y-6 sm:space-y-8">
+      <div id="exp-list-wrapper" class="exp-item-anim space-y-6 sm:space-y-8">
         <!-- Work and Organizational Experiences (Ordered Newest to Oldest) -->
         {
           experiences.map((exp, idx) => (
             <div class={`exp-item reveal reveal-delay-${Math.min(idx + 1, 6)} relative pl-8 sm:pl-20`} data-type={exp.type}>
               {/* Timeline dot */}
               <div
-                class="absolute left-[5px] sm:left-[25px] top-1.5 w-3.5 h-3.5 rounded-full ring-4 shadow-sm"
-                style={`background: ${exp.type === "work" ? "var(--accent)" : "var(--accent-tertiary)"}; --tw-ring-color: var(--bg);`}
+                class="exp-timeline-dot absolute left-[5px] sm:left-[25px] top-1.5 w-3.5 h-3.5 rounded-full ring-4 shadow-sm border-2 transition-all duration-300"
+                style="background: var(--bg); border-color: var(--text-muted); --tw-ring-color: var(--bg);"
               />
 
               {/* Card */}
@@ -175,6 +181,12 @@ const orgCount = experiences.filter((e) => e.type === "organization").length;
     color: var(--text);
     background: var(--bg-surface-hover);
   }
+
+  .exp-timeline-dot.is-active-dot {
+    background: var(--text) !important;
+    border-color: var(--text) !important;
+    transform: scale(1.15);
+  }
 </style>
 
 <script is:inline>
@@ -182,24 +194,78 @@ const orgCount = experiences.filter((e) => e.type === "organization").length;
     const expItems = Array.from(document.querySelectorAll(".exp-item"));
     const expFilterBtns = document.querySelectorAll(".exp-filter-btn");
     const counterLabel = document.getElementById("exp-counter-label");
+    const listWrapper = document.getElementById("exp-list-wrapper");
+    const timelineContainer = document.getElementById("exp-timeline-container");
+    const timelineFill = document.getElementById("exp-timeline-fill");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let currentExpFilter = "all";
+    let filterTimer = null;
+
+    function updateTimelineProgress() {
+      if (!timelineContainer || !timelineFill) return;
+      const rect = timelineContainer.getBoundingClientRect();
+      const total = Math.max(rect.height, 1);
+      const triggerY = window.innerHeight * 0.62;
+      const progress = reducedMotion ? 1 : Math.min(Math.max((triggerY - rect.top) / total, 0), 1);
+      timelineFill.style.transform = `scaleY(${progress.toFixed(4)})`;
+
+      expItems.forEach((item) => {
+        if (item.classList.contains("hidden")) return;
+        const dot = item.querySelector(".exp-timeline-dot");
+        if (!dot) return;
+        const dotTop = dot.getBoundingClientRect().top;
+        dot.classList.toggle("is-active-dot", reducedMotion || dotTop <= triggerY);
+      });
+    }
+
+    let tlTicking = false;
+    function onTimelineScroll() {
+      if (!tlTicking) {
+        requestAnimationFrame(() => {
+          updateTimelineProgress();
+          tlTicking = false;
+        });
+        tlTicking = true;
+      }
+    }
+
+    window.addEventListener("scroll", onTimelineScroll, { passive: true });
+    window.addEventListener("resize", onTimelineScroll, { passive: true });
+    updateTimelineProgress();
 
     function applyExperienceFilter(filterVal) {
-      let visibleCount = 0;
-      expItems.forEach((item) => {
-        const matches = filterVal === "all" || item.getAttribute("data-type") === filterVal;
-        if (matches) {
-          item.classList.remove("hidden");
-          item.classList.add("revealed");
-          visibleCount++;
-        } else {
-          item.classList.add("hidden");
-        }
-      });
+      const performSwap = () => {
+        let visibleCount = 0;
+        expItems.forEach((item) => {
+          const matches = filterVal === "all" || item.getAttribute("data-type") === filterVal;
+          if (matches) {
+            item.classList.remove("hidden");
+            item.classList.add("revealed");
+            visibleCount++;
+          } else {
+            item.classList.add("hidden");
+          }
+        });
 
-      if (counterLabel) {
-        counterLabel.textContent = `Showing ${visibleCount} of ${expItems.length}`;
+        if (counterLabel) {
+          counterLabel.textContent = `Showing ${visibleCount} of ${expItems.length}`;
+        }
+        updateTimelineProgress();
+      };
+
+      if (!listWrapper || reducedMotion) {
+        performSwap();
+        return;
       }
+
+      if (filterTimer) clearTimeout(filterTimer);
+      listWrapper.classList.add("is-filtering");
+      filterTimer = setTimeout(() => {
+        performSwap();
+        requestAnimationFrame(() => {
+          listWrapper.classList.remove("is-filtering");
+        });
+      }, 150);
     }
 
     expFilterBtns.forEach((btn) => {

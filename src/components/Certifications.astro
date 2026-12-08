@@ -115,7 +115,7 @@ const digitalentHours = certifications
     </div>
 
     <!-- 3-Column Responsive Grid (6 cards per page) -->
-    <div id="certifications-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+    <div id="certifications-grid" class="cert-grid-transition grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
       {
         certifications.map((cert, idx) => (
           <div
@@ -247,21 +247,42 @@ const digitalentHours = certifications
         </div>
       </div>
 
-      <!-- Main Certificate Image Container -->
-      <div class="p-3 sm:p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-slate-950/20">
+      <!-- Main Certificate Image Container (With Prev/Next & Swipe Support) -->
+      <div id="cert-lightbox-stage" class="relative p-3 sm:p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-slate-950/20">
         <img
           id="cert-lightbox-img"
           src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
           alt="Full Resolution Certificate"
-          class="max-w-full max-h-[76vh] object-contain rounded-xl shadow-lg border"
+          class="modal-slide-img max-w-full max-h-[76vh] object-contain rounded-xl shadow-lg border"
           style="border-color: var(--border);"
         />
+
+        <button
+          id="cert-lightbox-prev"
+          type="button"
+          class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full flex items-center justify-center bg-zinc-950/80 text-white border border-white/15 backdrop-blur-sm shadow-md hover:bg-zinc-900 transition-all cursor-pointer touch-manipulation"
+          aria-label="Previous certificate"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <button
+          id="cert-lightbox-next"
+          type="button"
+          class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full flex items-center justify-center bg-zinc-950/80 text-white border border-white/15 backdrop-blur-sm shadow-md hover:bg-zinc-900 transition-all cursor-pointer touch-manipulation"
+          aria-label="Next certificate"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       <!-- Footer Info Bar -->
       <div class="px-5 py-3 border-t text-xs flex flex-wrap items-center justify-between gap-2 shrink-0" style="background: var(--bg-modal-surface); border-color: var(--border); color: var(--text-muted);">
         <span id="cert-lightbox-credential-id" class="font-mono text-[11px] truncate"></span>
-        <span id="cert-lightbox-date" class="font-medium text-[11px]"></span>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="cert-lightbox-counter" class="font-mono text-[11px] font-semibold tabular-nums"></span>
+          <span id="cert-lightbox-date" class="font-medium text-[11px]"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -275,9 +296,14 @@ const digitalentHours = certifications
     box-shadow: var(--btn-primary-shadow);
   }
 
+  .cert-filter-btn .filter-count-badge {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   .cert-filter-btn.active .filter-count-badge {
     background: rgba(255, 255, 255, 0.2);
     color: inherit;
+    transform: scale(1.08);
   }
 
   .dark .cert-filter-btn.active .filter-count-badge {
@@ -340,21 +366,24 @@ const digitalentHours = certifications
   (function () {
     const ITEMS_PER_PAGE = 6;
     const certItems = Array.from(document.querySelectorAll(".cert-item"));
+    const certGrid = document.getElementById("certifications-grid");
     const filterBtns = document.querySelectorAll(".cert-filter-btn");
     const prevBtn = document.getElementById("cert-prev-btn");
     const nextBtn = document.getElementById("cert-next-btn");
     const pageNumbersContainer = document.getElementById("cert-page-numbers");
     const counterLabel = document.getElementById("cert-counter-label");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let currentFilter = "all";
     let currentPage = 1;
+    let switchTimer = null;
 
     function getFilteredItems() {
       if (currentFilter === "all") return certItems;
       return certItems.filter((item) => item.getAttribute("data-category") === currentFilter);
     }
 
-    function renderPagination() {
+    function applyPaginationDOM() {
       const filtered = getFilteredItems();
       const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
 
@@ -401,12 +430,31 @@ const digitalentHours = certifications
         btn.addEventListener("click", () => {
           if (currentPage !== i) {
             currentPage = i;
-            renderPagination();
+            renderPagination(true);
             scrollToCertificationsTop();
           }
         });
         pageNumbersContainer.appendChild(btn);
       }
+    }
+
+    function renderPagination(animate = false) {
+      if (!animate || !certGrid || reducedMotion) {
+        applyPaginationDOM();
+        return;
+      }
+      if (switchTimer) clearTimeout(switchTimer);
+      certGrid.style.minHeight = `${certGrid.offsetHeight}px`;
+      certGrid.classList.add("is-switching");
+      switchTimer = setTimeout(() => {
+        applyPaginationDOM();
+        requestAnimationFrame(() => {
+          certGrid.classList.remove("is-switching");
+          setTimeout(() => {
+            certGrid.style.minHeight = "";
+          }, 180);
+        });
+      }, 140);
     }
 
     function scrollToCertificationsTop() {
@@ -434,7 +482,7 @@ const digitalentHours = certifications
           btn.classList.add("active");
           btn.setAttribute("aria-selected", "true");
 
-          renderPagination();
+          renderPagination(true);
         }
       });
     });
@@ -443,7 +491,7 @@ const digitalentHours = certifications
     prevBtn?.addEventListener("click", () => {
       if (currentPage > 1) {
         currentPage--;
-        renderPagination();
+        renderPagination(true);
         scrollToCertificationsTop();
       }
     });
@@ -453,13 +501,13 @@ const digitalentHours = certifications
       const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
       if (currentPage < totalPages) {
         currentPage++;
-        renderPagination();
+        renderPagination(true);
         scrollToCertificationsTop();
       }
     });
 
     // Initial Pagination Render
-    renderPagination();
+    renderPagination(false);
 
     // ==========================================
     // Lightbox Modal Logic for Image Inspection
@@ -471,8 +519,14 @@ const digitalentHours = certifications
     const modalIssuer = document.getElementById("cert-lightbox-issuer");
     const modalDate = document.getElementById("cert-lightbox-date");
     const modalCredId = document.getElementById("cert-lightbox-credential-id");
+    const modalCounter = document.getElementById("cert-lightbox-counter");
     const modalVerifyBtn = document.getElementById("cert-lightbox-verify-btn");
+    const lightboxPrevBtn = document.getElementById("cert-lightbox-prev");
+    const lightboxNextBtn = document.getElementById("cert-lightbox-next");
+    const lightboxStage = document.getElementById("cert-lightbox-stage");
     let lastActiveTrigger = null;
+    let activeFilteredCertIdx = 0;
+    let certImgFadeTimer = null;
 
     function lockScroll() {
       document.body.style.overflow = "hidden";
@@ -484,11 +538,14 @@ const digitalentHours = certifications
       document.documentElement.style.overflow = "";
     }
 
-    function openCertLightbox(triggerEl) {
-      const card = triggerEl.closest(".cert-item");
+    function populateCertLightbox(filteredIdx, animateSwap = false) {
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return;
+
+      activeFilteredCertIdx = ((filteredIdx % filtered.length) + filtered.length) % filtered.length;
+      const card = filtered[activeFilteredCertIdx];
       if (!card) return;
 
-      lastActiveTrigger = triggerEl;
       const title = card.getAttribute("data-title") || "";
       const issuer = card.getAttribute("data-issuer") || "";
       const img = card.getAttribute("data-image") || "";
@@ -498,15 +555,33 @@ const digitalentHours = certifications
 
       if (modalTitle) modalTitle.textContent = title;
       if (modalIssuer) modalIssuer.textContent = issuer;
-      if (modalImg) {
-        modalImg.src = img;
-        modalImg.alt = `${title} Certificate Inspection`;
-      }
       if (modalDate) {
         modalDate.textContent = date ? `Completed: ${date}` : "";
       }
       if (modalCredId) {
         modalCredId.textContent = credId ? `Credential ID: ${credId}` : "";
+      }
+      if (modalCounter) {
+        modalCounter.textContent = `${activeFilteredCertIdx + 1} / ${filtered.length}`;
+      }
+
+      if (modalImg) {
+        if (certImgFadeTimer) {
+          clearTimeout(certImgFadeTimer);
+          certImgFadeTimer = null;
+        }
+        if (animateSwap && !reducedMotion && modalImg.getAttribute("src") !== img) {
+          modalImg.classList.add("is-fading");
+          certImgFadeTimer = setTimeout(() => {
+            modalImg.src = img;
+            modalImg.alt = `${title} Certificate Inspection`;
+            requestAnimationFrame(() => modalImg.classList.remove("is-fading"));
+          }, 90);
+        } else {
+          modalImg.classList.remove("is-fading");
+          modalImg.src = img;
+          modalImg.alt = `${title} Certificate Inspection`;
+        }
       }
 
       if (modalVerifyBtn) {
@@ -519,6 +594,20 @@ const digitalentHours = certifications
           modalVerifyBtn.classList.remove("inline-flex");
         }
       }
+
+      const showNav = filtered.length > 1;
+      lightboxPrevBtn?.classList.toggle("hidden", !showNav);
+      lightboxNextBtn?.classList.toggle("hidden", !showNav);
+    }
+
+    function openCertLightbox(triggerEl) {
+      const card = triggerEl.closest(".cert-item");
+      if (!card) return;
+
+      lastActiveTrigger = triggerEl;
+      const filtered = getFilteredItems();
+      const idx = filtered.indexOf(card);
+      populateCertLightbox(idx >= 0 ? idx : 0, false);
 
       if (modal) {
         if (modal.dataset.closeTimer) {
@@ -579,6 +668,42 @@ const digitalentHours = certifications
       });
     });
 
+    lightboxPrevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      populateCertLightbox(activeFilteredCertIdx - 1, true);
+    });
+
+    lightboxNextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      populateCertLightbox(activeFilteredCertIdx + 1, true);
+    });
+
+    if (lightboxStage) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      lightboxStage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      lightboxStage.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            populateCertLightbox(activeFilteredCertIdx + (dx < 0 ? 1 : -1), true);
+          }
+        },
+        { passive: true }
+      );
+    }
+
     closeBtn?.addEventListener("click", closeCertLightbox);
 
     modal?.addEventListener("click", (e) => {
@@ -589,6 +714,12 @@ const digitalentHours = certifications
       if (!modal || modal.classList.contains("hidden")) return;
       if (e.key === "Escape") {
         closeCertLightbox();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        populateCertLightbox(activeFilteredCertIdx - 1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        populateCertLightbox(activeFilteredCertIdx + 1, true);
       } else if (e.key === "Tab") {
         const focusable = Array.from(
           modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
